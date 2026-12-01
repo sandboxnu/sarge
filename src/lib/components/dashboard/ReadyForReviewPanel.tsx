@@ -1,12 +1,21 @@
+import Image from 'next/image';
 import { DashboardEmptyState } from '@/lib/components/dashboard/DashboardEmptyState';
 import { DashboardPanel, DashboardPanelHeader } from '@/lib/components/dashboard/DashboardPanel';
+import { Chip } from '@/lib/components/ui/Chip';
+import { Skeleton } from '@/lib/components/ui/Skeleton';
 import { cn } from '@/lib/utils/cn.utils';
+import { type ReadyForReviewItem } from '@/lib/types/reviewing.types';
 
 export function ReadyForReviewPanel({
+    items = [],
     candidateCount = 0,
+    loading = false,
     className,
 }: {
+    items?: ReadyForReviewItem[];
+    /** Total matches; can exceed `items.length` when the list is capped. */
     candidateCount?: number;
+    loading?: boolean;
     className?: string;
 }) {
     return (
@@ -22,7 +31,44 @@ export function ReadyForReviewPanel({
                 }
                 className="px-1"
             />
-            <DashboardEmptyState message="There are no candidates ready for review." />
+            {loading ? (
+                <div className="flex w-full flex-1 flex-col gap-2" aria-busy="true">
+                    {Array.from({ length: 4 }, (_, i) => (
+                        <Skeleton key={i} className="h-[70px]" />
+                    ))}
+                </div>
+            ) : items.length === 0 ? (
+                <DashboardEmptyState message="There are no candidates ready for review." />
+            ) : (
+                <ul className="flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto">
+                    {items.map((item) => (
+                        <ReadyForReviewRow key={item.applicationId} item={item} />
+                    ))}
+                </ul>
+            )}
         </DashboardPanel>
+    );
+}
+
+function ReadyForReviewRow({ item }: { item: ReadyForReviewItem }) {
+    return (
+        // Figma fill is #FBFBFB; gray-50 per the same precedent as DashboardPanel.
+        <li className="border-sarge-gray-200 bg-sarge-gray-50 flex shrink-0 items-center gap-3 rounded-md border p-4">
+            {/* Figma's 24px Nav Icon/User; public/NavIconUser.svg is the 20px version */}
+            <Image src="/NavIconUser24.svg" alt="" width={24} height={24} className="shrink-0" />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <p className="text-label-s text-sarge-gray-800 truncate" title={item.candidateName}>
+                    {item.candidateName}
+                </p>
+                <p
+                    className="text-label-xs text-sarge-gray-500 truncate"
+                    title={item.positionTitle}
+                >
+                    {item.positionTitle}
+                </p>
+            </div>
+            {/* Every row is undecided by definition. Figma's tag is 14px text with 8px corners. */}
+            <Chip className="shrink-0 rounded-md text-sm leading-5">Pending</Chip>
+        </li>
     );
 }

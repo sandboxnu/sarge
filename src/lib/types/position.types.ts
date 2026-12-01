@@ -27,6 +27,16 @@ export type PositionWithCounts = {
     createdAt: Date;
 };
 
+// Optional ordering/size for the position list. 'recent' = newest first (Home dashboard).
+export type PositionListSort = 'recent';
+
+export type PositionListOptions = {
+    sort?: PositionListSort;
+    limit?: number;
+    /** Filter by archived state; omit for both. */
+    archived?: boolean;
+};
+
 export interface ApplicationDisplayInfo {
     id: string;
     assessmentStatus: AssessmentStatus;

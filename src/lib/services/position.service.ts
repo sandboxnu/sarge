@@ -2,7 +2,11 @@ import { prisma } from '@/lib/prisma';
 import { type CreatePositionDTO, type UpdatePositionDTO } from '@/lib/schemas/position.schema';
 import { type Position, AssessmentStatus } from '@/generated/prisma';
 import { NotFoundException, ConflictException } from '@/lib/utils/errors.utils';
-import { type PositionWithCounts, type PositionPreviewData } from '@/lib/types/position.types';
+import {
+    type PositionWithCounts,
+    type PositionPreviewData,
+    type PositionListOptions,
+} from '@/lib/types/position.types';
 import {
     type AwaitingYourReviewItem,
     type ContinueGradingItem,
@@ -113,9 +117,18 @@ async function getPosition(positionId: string, orgId: string): Promise<Position>
     return position;
 }
 
-async function getPositionsByOrgId(orgId: string): Promise<PositionWithCounts[]> {
+async function getPositionsByOrgId(
+    orgId: string,
+    options: PositionListOptions = {}
+): Promise<PositionWithCounts[]> {
     const positions = await prisma.position.findMany({
-        where: { orgId },
+        where: {
+            orgId,
+            ...(options.archived !== undefined && { archived: options.archived }),
+        },
+        // id breaks createdAt ties so the newest-N cut is stable
+        orderBy: options.sort === 'recent' ? [{ createdAt: 'desc' }, { id: 'desc' }] : undefined,
+        take: options.limit,
         select: {
             id: true,
             title: true,
@@ -341,6 +354,7 @@ async function getLiveAssessmentsByOrgId(
                     id: true,
                     assessmentStatus: true,
                     updatedAt: true,
+                    candidate: { select: { name: true } },
                     assessment: {
                         select: {
                             submittedAt: true,
@@ -411,6 +425,10 @@ async function getLiveAssessmentsByOrgId(
                     positionId: position.id,
                     positionTitle: position.title,
                     applicationId: application.id,
+                    candidateName: application.candidate.name,
+                    taskCount: assessment.tasks.length,
+                    // This branch only runs when the user has no reviews on it yet.
+                    tasksLeft: assessment.tasks.length,
                     finishedReviewerNames: finished.map(([, p]) => p.name),
                     lastFinishedAt: finished[0]
                         ? new Date(finished[0][1].lastReviewedAt).toISOString()

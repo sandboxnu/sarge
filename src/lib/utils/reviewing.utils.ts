@@ -1,5 +1,57 @@
 import { type AssessmentStatus } from '@/generated/prisma';
-import { type LiveAssessmentStatus } from '@/lib/types/reviewing.types';
+import {
+    type AwaitingYourReviewItem,
+    type ContinueGradingItem,
+    type LiveAssessmentCounts,
+    type LiveAssessmentStatus,
+    type LiveAssessmentSummary,
+} from '@/lib/types/reviewing.types';
+
+/** Review page for one application within a position. */
+export function getReviewHref(item: { positionId: string; applicationId: string }): string {
+    return `/crm/reviewing/position/${item.positionId}/application/${item.applicationId}`;
+}
+
+/** Counts positions by status; archived positions only count toward `archived`. */
+export function getLiveAssessmentCounts(
+    liveAssessments: LiveAssessmentSummary[]
+): LiveAssessmentCounts {
+    const counts: LiveAssessmentCounts = {
+        inProgress: 0,
+        notStarted: 0,
+        completed: 0,
+        archived: 0,
+    };
+    for (const item of liveAssessments) {
+        if (item.archived) counts.archived++;
+        else if (item.status === 'IN_PROGRESS') counts.inProgress++;
+        else if (item.status === 'NOT_STARTED') counts.notStarted++;
+        else counts.completed++;
+    }
+    return counts;
+}
+
+/** The current user's in-progress grading across active positions, most recently edited first. */
+export function getContinueGradingItems(
+    liveAssessments: LiveAssessmentSummary[]
+): ContinueGradingItem[] {
+    return liveAssessments
+        .filter((item) => !item.archived)
+        .flatMap((position) => position.continueGrading)
+        .sort((a, b) => b.lastEditedAt.localeCompare(a.lastEditedAt));
+}
+
+/** Submissions waiting on the current user across active positions, most recent activity first. */
+export function getAwaitingYourReviewItems(
+    liveAssessments: LiveAssessmentSummary[]
+): AwaitingYourReviewItem[] {
+    const activityAt = (item: AwaitingYourReviewItem) =>
+        item.lastFinishedAt ?? item.submittedAt ?? '';
+    return liveAssessments
+        .filter((item) => !item.archived)
+        .flatMap((position) => position.awaitingYourReview)
+        .sort((a, b) => activityAt(b).localeCompare(activityAt(a)));
+}
 
 const PENDING_REVIEW_STATUSES: AssessmentStatus[] = [
     'NOT_SENT',

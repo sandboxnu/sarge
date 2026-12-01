@@ -5,6 +5,7 @@ import {
     type TaskTemplateDTO,
     type TaskTemplateEditorSaveDTO,
 } from '@/lib/schemas/task-template.schema';
+import { type TaskTemplateListSort } from '@/lib/types/task-template.types';
 
 /**
  * GET /api/task-templates/:taskTemplateId
@@ -37,13 +38,16 @@ export async function searchTaskTemplates(title: string): Promise<TaskTemplateLi
 }
 
 /**
- * GET /api/task-templates?page=...&limit=...
+ * GET /api/task-templates?page=...&limit=...[&sort=recent]
  */
 export async function getTaskTemplateList(
     page: number,
-    limit: number
+    limit: number,
+    sort?: TaskTemplateListSort
 ): Promise<{ data: TaskTemplateListItemDTO[]; total: number }> {
-    const res = await fetch(`/api/task-templates?page=${page}&limit=${limit}`);
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (sort) params.set('sort', sort);
+    const res = await fetch(`/api/task-templates?${params}`);
 
     const json = await res.json();
 
