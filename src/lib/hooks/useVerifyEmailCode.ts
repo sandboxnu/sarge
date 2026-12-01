@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getRedirectParam } from '@/lib/utils/utils';
 import { authClient, emailOtp } from '@/lib/auth/auth-client';
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -36,7 +37,7 @@ export default function useVerifyEmailCode(email: string) {
         // autoSignInAfterVerification set a session cookie, but emailOTPClient doesn't tell the
         // client session store to refetch (sign-in/sign-up do), so useSession would stay signed out
         authClient.$store.notify('$sessionSignal');
-        router.push('/crm/dashboard');
+        router.push(getRedirectParam());
         router.refresh();
     };
 
