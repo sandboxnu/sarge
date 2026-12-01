@@ -487,6 +487,12 @@ async function getReadyForReview(orgId: string, limit: number): Promise<ReadyFor
                 updatedAt: true,
                 candidate: { select: { name: true } },
                 position: { select: { title: true } },
+                assessment: {
+                    select: {
+                        reviewers: { select: { id: true } },
+                        tasks: { select: { reviews: { select: { reviewerId: true } } } },
+                    },
+                },
             },
         }),
         prisma.application.count({ where }),
@@ -500,8 +506,25 @@ async function getReadyForReview(orgId: string, limit: number): Promise<ReadyFor
             positionTitle: application.position.title,
             candidateName: application.candidate.name,
             gradedAt: application.updatedAt.toISOString(),
+            ...getReviewCompletion(application.assessment),
         })),
     };
+}
+
+/** "1/2 Reviewed": assigned reviewers who have reviewed every task, out of all assigned. */
+function getReviewCompletion(
+    assessment: {
+        reviewers: { id: string }[];
+        tasks: { reviews: { reviewerId: string }[] }[];
+    } | null
+): { reviewsCompleted: number; reviewsNeeded: number } {
+    if (!assessment) return { reviewsCompleted: 0, reviewsNeeded: 0 };
+    const reviewsCompleted = assessment.reviewers.filter((reviewer) =>
+        assessment.tasks.every((task) =>
+            task.reviews.some((review) => review.reviewerId === reviewer.id)
+        )
+    ).length;
+    return { reviewsCompleted, reviewsNeeded: assessment.reviewers.length };
 }
 
 const ApplicationService = {

@@ -49,9 +49,9 @@ export function DashboardOverview() {
                 </p>
             </div>
 
-            <div className="@container/home flex flex-1 flex-col gap-4">
+            <div className="@container/home flex min-h-0 flex-1 flex-col gap-4">
                 {/* Not in Figma (desktop only): the panels stack only on narrow screens (content under
-                    730px). Kept well below the Live Assessments card's own ~1015px stacking point so
+                    730px). Kept well below the Live Assessments card's own ~1070px stacking point so
                     the two layout changes don't happen at nearly the same width. 730 is the floor:
                     under 768px the sidebar collapses and content widens to ~727px, so anything lower
                     would un-stack the row as the window keeps shrinking. */}
@@ -67,18 +67,21 @@ export function DashboardOverview() {
                         className="min-w-0 @min-[730px]/home:flex-1"
                     />
                 </div>
-                {/* Side by side, widths keep Figma's 839 : 465 ratio. Under the same 730px breakpoint
-                    as the top row, Ready for Review moves below Live Assessments. */}
-                <div className="grid flex-1 grid-cols-1 gap-5 @min-[730px]/home:grid-cols-[minmax(0,839fr)_minmax(0,465fr)]">
+                {/* Side by side, widths keep Figma's 839 : 465 ratio, and the row fills the rest of
+                    the screen but is never shorter than Figma's 412px cards; a long Ready for Review
+                    list scrolls inside its card instead of growing the page. Under the same 730px
+                    breakpoint as the top row, Ready for Review moves below Live Assessments and is
+                    capped at that same 412px. */}
+                <div className="grid flex-1 grid-cols-1 gap-5 @min-[730px]/home:min-h-[412px] @min-[730px]/home:grid-cols-[minmax(0,839fr)_minmax(0,465fr)] @min-[730px]/home:grid-rows-[minmax(0,1fr)]">
                     <LiveAssessmentsPanel
                         counts={liveAssessments.counts}
-                        needsReview={liveAssessments.needsReview}
                         loading={liveAssessments.loading}
                     />
                     <ReadyForReviewPanel
                         items={readyForReview.items}
                         candidateCount={readyForReview.total}
                         loading={readyForReview.loading}
+                        className="max-h-[412px] @min-[730px]/home:max-h-none"
                     />
                 </div>
             </div>

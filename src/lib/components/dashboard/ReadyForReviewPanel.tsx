@@ -6,6 +6,8 @@ import { Skeleton } from '@/lib/components/ui/Skeleton';
 import { cn } from '@/lib/utils/cn.utils';
 import { type ReadyForReviewItem } from '@/lib/types/reviewing.types';
 
+const TAG_CLASSES = 'bg-sarge-gray-100 rounded-md whitespace-nowrap';
+
 export function ReadyForReviewPanel({
     items = [],
     candidateCount = 0,
@@ -34,7 +36,7 @@ export function ReadyForReviewPanel({
             {loading ? (
                 <div className="flex w-full flex-1 flex-col gap-2" aria-busy="true">
                     {Array.from({ length: 4 }, (_, i) => (
-                        <Skeleton key={i} className="h-[70px]" />
+                        <Skeleton key={i} className="h-[86px]" />
                     ))}
                 </div>
             ) : items.length === 0 ? (
@@ -53,22 +55,33 @@ export function ReadyForReviewPanel({
 function ReadyForReviewRow({ item }: { item: ReadyForReviewItem }) {
     return (
         // Figma fill is #FBFBFB; gray-50 per the same precedent as DashboardPanel.
-        <li className="border-sarge-gray-200 bg-sarge-gray-50 flex shrink-0 items-center gap-3 rounded-md border p-4">
-            {/* Figma's 24px Nav Icon/User; public/NavIconUser.svg is the 20px version */}
-            <Image src="/NavIconUser24.svg" alt="" width={24} height={24} className="shrink-0" />
-            <div className="flex min-w-0 flex-1 flex-col">
-                <p className="text-label-s text-sarge-gray-800 truncate" title={item.candidateName}>
+        <li className="border-sarge-gray-200 bg-sarge-gray-50 flex shrink-0 flex-col gap-2 rounded-md border p-4">
+            <div className="flex min-w-0 items-center gap-2">
+                <Image src="/NavIconUser.svg" alt="" width={20} height={20} className="shrink-0" />
+                {/* The position truncates first so the candidate name stays readable. */}
+                <p
+                    className="text-label-s text-sarge-gray-800 max-w-[60%] shrink-0 truncate"
+                    title={item.candidateName}
+                >
                     {item.candidateName}
                 </p>
                 <p
-                    className="text-label-xs text-sarge-gray-500 truncate"
+                    className="text-label-xs text-sarge-gray-500 min-w-0 truncate"
                     title={item.positionTitle}
                 >
                     {item.positionTitle}
                 </p>
             </div>
-            {/* Every row is undecided by definition. Figma's tag is 14px text with 8px corners. */}
-            <Chip className="shrink-0 rounded-md text-sm leading-5">Pending</Chip>
+            <div className="flex flex-wrap gap-2">
+                {/* Every row is undecided by definition. Figma's tag is gray-100 with 8px corners. */}
+                <Chip className={TAG_CLASSES}>Pending Decision</Chip>
+                {/* Hidden when no reviewers are assigned, rather than showing "0/0 Reviewed". */}
+                {item.reviewsNeeded > 0 && (
+                    <Chip className={TAG_CLASSES}>
+                        {item.reviewsCompleted}/{item.reviewsNeeded} Reviewed
+                    </Chip>
+                )}
+            </div>
         </li>
     );
 }

@@ -354,7 +354,6 @@ async function getLiveAssessmentsByOrgId(
                     id: true,
                     assessmentStatus: true,
                     updatedAt: true,
-                    candidate: { select: { name: true } },
                     assessment: {
                         select: {
                             submittedAt: true,
@@ -425,10 +424,6 @@ async function getLiveAssessmentsByOrgId(
                     positionId: position.id,
                     positionTitle: position.title,
                     applicationId: application.id,
-                    candidateName: application.candidate.name,
-                    taskCount: assessment.tasks.length,
-                    // This branch only runs when the user has no reviews on it yet.
-                    tasksLeft: assessment.tasks.length,
                     finishedReviewerNames: finished.map(([, p]) => p.name),
                     lastFinishedAt: finished[0]
                         ? new Date(finished[0][1].lastReviewedAt).toISOString()

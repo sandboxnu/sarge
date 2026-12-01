@@ -33,6 +33,10 @@ export interface ReadyForReviewItem {
     candidateName: string;
     /** Application.updatedAt; there is no dedicated graded-at timestamp. */
     gradedAt: string;
+    /** Assigned reviewers who have reviewed every task. */
+    reviewsCompleted: number;
+    /** Reviewers assigned to the assessment, i.e. reviews needed. */
+    reviewsNeeded: number;
 }
 
 export interface ReadyForReviewResult {
@@ -54,10 +58,6 @@ export interface AwaitingYourReviewItem {
     positionId: string;
     positionTitle: string;
     applicationId: string;
-    candidateName: string;
-    taskCount: number;
-    /** Tasks the current user still has to review; equals taskCount, since they haven't started. */
-    tasksLeft: number;
     finishedReviewerNames: string[];
     lastFinishedAt: string | null;
     submittedAt: string | null;
