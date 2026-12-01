@@ -153,6 +153,13 @@ export default function SignupPage() {
                     >
                         Sign In
                     </Link>
+                    <p className="text-label-xs text-sarge-gray-600">or</p>
+                    <Link
+                        href="/reset-password"
+                        className="text-label-xs text-sarge-primary-500 font-medium hover:underline"
+                    >
+                        Reset Password
+                    </Link>
                 </div>
             </form>
         </div>
