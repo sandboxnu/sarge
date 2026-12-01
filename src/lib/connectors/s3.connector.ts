@@ -1,18 +1,14 @@
 import { PutObjectCommand, S3Client, NotFound, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { randomUUID } from 'node:crypto';
+import {
+    type SignedUpload,
+    type StorageConnector,
+    type UploadType,
+} from '@/lib/types/storage.types';
+import { createUploadKey, SIGNED_URL_TTL_SECONDS } from '@/lib/utils/upload.utils';
+import { InternalServerException } from '@/lib/utils/errors.utils';
 
-export type UploadType = 'user' | 'organization';
-
-const EXTENSIONS: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/gif': 'gif',
-    'image/avif': 'avif',
-};
-
-class S3Connector {
+export class S3Connector implements StorageConnector {
     private client: S3Client;
     private bucket: string;
 
@@ -23,15 +19,8 @@ class S3Connector {
         this.bucket = process.env.AWS_BUCKET_NAME ?? '';
     }
 
-    async getSignedURL(
-        type: UploadType,
-        id: string,
-        mime: string
-    ): Promise<{ signedURL: string; mime: string; key: string }> {
-        if (!EXTENSIONS[mime]) throw new Error(`Unsupported mime type: ${mime}`);
-        const ext = EXTENSIONS[mime];
-
-        const key = `${type}/${id}/${randomUUID()}.${ext}`;
+    async getSignedURL(type: UploadType, id: string, mime: string): Promise<SignedUpload> {
+        const key = createUploadKey(type, id, mime);
 
         const command = new PutObjectCommand({
             Bucket: this.bucket,
@@ -39,27 +28,25 @@ class S3Connector {
             ContentType: mime,
         });
 
-        const signedURL = await getSignedUrl(this.client, command, { expiresIn: 15 * 60 });
+        const signedURL = await getSignedUrl(this.client, command, {
+            expiresIn: SIGNED_URL_TTL_SECONDS,
+        });
 
         return { signedURL, mime, key };
     }
 
-    async doesKeyExist(key: string): Promise<boolean> {
+    async getPublicURL(key: string): Promise<string | null> {
         try {
-            const command = new HeadObjectCommand({
-                Bucket: this.bucket,
-                Key: key,
-            });
-
-            await this.client.send(command);
-            return true;
+            await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
         } catch (error) {
-            if (error instanceof NotFound) {
-                return false;
-            }
-
+            if (error instanceof NotFound) return null;
             throw error;
         }
+
+        const cdnBase = process.env.NEXT_PUBLIC_CDN_BASE;
+        if (!cdnBase) throw new InternalServerException('Could not retrieve CDN URL');
+
+        return `${cdnBase}/${key}`;
     }
 }
 

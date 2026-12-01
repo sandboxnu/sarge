@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import s3Connector from '@/lib/connectors/s3.connector';
+import { getStorageConnector } from '@/lib/connectors/storage.connector';
 import { type NextRequest } from 'next/server';
 import { SignBodySchema } from '@/lib/schemas/upload.schema';
 import { handleError, NotFoundException } from '@/lib/utils/errors.utils';
@@ -24,11 +24,11 @@ export async function POST(request: NextRequest) {
                 throw new NotFoundException('Organization', organizationId);
             }
 
-            const res = await s3Connector.getSignedURL(type, organizationId, mime);
+            const res = await getStorageConnector().getSignedURL(type, organizationId, mime);
             return Response.json({ data: res }, { status: 200 });
         }
 
-        const res = await s3Connector.getSignedURL(type, session.userId, mime);
+        const res = await getStorageConnector().getSignedURL(type, session.userId, mime);
         return Response.json({ data: res }, { status: 200 });
     } catch (err) {
         return handleError(err);
