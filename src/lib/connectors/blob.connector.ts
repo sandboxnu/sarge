@@ -3,12 +3,10 @@ import {
     type SignedUpload,
     type StorageConnector,
     type UploadType,
-} from '@/lib/types/storage.types';
-import {
     createUploadKey,
     MAX_UPLOAD_BYTES,
     SIGNED_URL_TTL_SECONDS,
-} from '@/lib/utils/upload.utils';
+} from '@/lib/connectors/storage.interface';
 
 export class BlobConnector implements StorageConnector {
     async getSignedURL(type: UploadType, id: string, mime: string): Promise<SignedUpload> {

@@ -1,4 +1,4 @@
-import { type UploadType } from '@/lib/types/storage.types';
+import type { UploadType } from '@/lib/connectors/storage.interface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useState } from 'react';
 

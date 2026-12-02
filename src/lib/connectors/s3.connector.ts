@@ -4,8 +4,9 @@ import {
     type SignedUpload,
     type StorageConnector,
     type UploadType,
-} from '@/lib/types/storage.types';
-import { createUploadKey, SIGNED_URL_TTL_SECONDS } from '@/lib/utils/upload.utils';
+    createUploadKey,
+    SIGNED_URL_TTL_SECONDS,
+} from '@/lib/connectors/storage.interface';
 import { InternalServerException } from '@/lib/utils/errors.utils';
 
 export class S3Connector implements StorageConnector {
@@ -49,6 +50,3 @@ export class S3Connector implements StorageConnector {
         return `${cdnBase}/${key}`;
     }
 }
-
-const s3Connector = new S3Connector();
-export default s3Connector;

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { getStorageConnector } from '@/lib/connectors/storage.connector';
+import { getStorageConnector } from '@/lib/connectors/storage.interface';
 import { type NextRequest } from 'next/server';
 import { SignBodySchema } from '@/lib/schemas/upload.schema';
 import { handleError, NotFoundException } from '@/lib/utils/errors.utils';
