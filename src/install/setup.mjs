@@ -26,7 +26,8 @@ const env = {
     JUDGE_API_KEY: await ask('Judge0 API key'),
     AWS_ACCESS_KEY_ID: await ask('AWS access key ID'),
     AWS_SECRET_ACCESS_KEY: await ask('AWS secret access key'),
-    AWS_BUCKET_NAME: await ask('AWS bucket name'),
+    AWS_BUCKET_NAME: await ask('AWS bucket name (S3 storage)'),
+    BLOB_READ_WRITE_TOKEN: await ask('Vercel Blob read/write token (used instead of S3 if set)'),
 };
 rl.close();
 

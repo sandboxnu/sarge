@@ -1,4 +1,4 @@
-import { type UploadType } from '@/lib/connectors/s3.connector';
+import type { UploadType } from '@/lib/connectors/storage.interface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useState } from 'react';
 
@@ -50,14 +50,14 @@ function useFileUpload(type: UploadType) {
 
             const { data } = signResponseJson;
 
-            const s3Response = await fetch(data.signedURL, {
+            const uploadResponse = await fetch(data.signedURL, {
                 method: 'PUT',
                 headers: { 'Content-Type': data.mime },
                 body: file,
             });
 
-            if (!s3Response.ok) {
-                setError(`S3 upload failed with status ${s3Response.status}`);
+            if (!uploadResponse.ok) {
+                setError(`Upload failed with status ${uploadResponse.status}`);
                 setLoading(false);
                 return;
             }

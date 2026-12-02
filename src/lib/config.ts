@@ -21,6 +21,7 @@ export const CONFIG_KEYS = [
     'AWS_SECRET_ACCESS_KEY',
     'AWS_BUCKET_NAME',
     'AWS_SECRET_NAME',
+    'BLOB_READ_WRITE_TOKEN',
 ] as const;
 
 export type ConfigKey = (typeof CONFIG_KEYS)[number];

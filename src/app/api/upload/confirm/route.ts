@@ -1,12 +1,8 @@
 import { prisma } from '@/lib/prisma';
-import s3Connector from '@/lib/connectors/s3.connector';
+import { getStorageConnector } from '@/lib/connectors/storage.interface';
 import { type NextRequest } from 'next/server';
 import { ConfirmBodySchema } from '@/lib/schemas/upload.schema';
-import {
-    BadRequestException,
-    handleError,
-    InternalServerException,
-} from '@/lib/utils/errors.utils';
+import { BadRequestException, handleError } from '@/lib/utils/errors.utils';
 import { getSession } from '@/lib/utils/auth.utils';
 
 export async function POST(request: NextRequest) {
@@ -21,13 +17,8 @@ export async function POST(request: NextRequest) {
             throw new BadRequestException('Key does not match the provided ID');
         }
 
-        const exists = await s3Connector.doesKeyExist(key);
-        if (!exists) throw new BadRequestException('Key does not exist');
-
-        const cdnBase = process.env.NEXT_PUBLIC_CDN_BASE;
-        if (!cdnBase) throw new InternalServerException('Could not retrieve CDN URL');
-
-        const imageUrl = `${cdnBase}/${key}`;
+        const imageUrl = await getStorageConnector().getPublicURL(key);
+        if (!imageUrl) throw new BadRequestException('Key does not exist');
 
         if (type === 'organization') {
             await prisma.organization.update({

@@ -5,10 +5,12 @@ const base = process.env.NEXT_PUBLIC_CDN_BASE;
 const nextConfig: NextConfig = {
   /* config options here */
   output: 'standalone',
-  images: base ? {
-    remotePatterns: [{ protocol: 'https', hostname: new URL(base).hostname, }]
-  }
-    : {},
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+      ...(base ? [{ protocol: 'https' as const, hostname: new URL(base).hostname }] : []),
+    ],
+  },
 };
 
 export default nextConfig;
