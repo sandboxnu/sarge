@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin as adminPlugin, organization } from 'better-auth/plugins';
+import { admin as adminPlugin, emailOTP, organization } from 'better-auth/plugins';
 import { prisma } from '@/lib/prisma';
 import {
     ac,
@@ -15,12 +15,13 @@ import {
 } from '@/lib/auth/permissions';
 import sesConnector from '@/lib/connectors/ses.connector';
 import { generateEmailVerificationHTML } from '@/lib/templates/emailVerification';
+import { sendVerificationCodeEmail } from '@/lib/services/email.service';
+import InvitationService, {
+    baseUrl,
+    INVITATION_TTL_SECONDS,
+} from '@/lib/services/invitation.service';
 
 let hasExistingUsers = false;
-
-const baseUrl =
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
 
 const requireSignupEmailVerification = process.env.REQUIRE_EMAIL_VERIFICATION === 'true';
 
@@ -54,30 +55,6 @@ export const auth = betterAuth({
     emailVerification: {
         sendOnSignUp: requireSignupEmailVerification,
         autoSignInAfterVerification: true,
-        expiresIn: 60 * 60,
-        sendVerificationEmail: async ({ user, url }) => {
-            // this check is required since the self-hosted superuser is pre-verified
-            if (user.emailVerified) return;
-
-            try {
-                const emailSent = await sesConnector.sendEmail(
-                    user.email,
-                    'Verify your email for Sarge',
-                    `Hello,\n\nClick the link below to verify your email address (${user.email}) on Sarge:\n\n${url}\n\nThis link expires in 1 hour.`,
-                    {
-                        html: generateEmailVerificationHTML({
-                            verifyUrl: url,
-                            email: user.email,
-                        }),
-                    }
-                );
-                if (!emailSent) {
-                    console.error('SES reported failure to send verification email');
-                }
-            } catch (error) {
-                console.error('Failed to send verification email:', error);
-            }
-        },
     },
     database: prismaAdapter(prisma, {
         provider: 'postgresql',
@@ -166,30 +143,56 @@ export const auth = betterAuth({
             creatorRole: 'owner',
             organizationLimit: 10,
             membershipLimit: 100,
-            invitationExpiresIn: 60 * 60 * 48,
+            invitationExpiresIn: INVITATION_TTL_SECONDS,
             invitationLimit: 100,
             cancelPendingInvitationsOnReInvite: false,
 
             async sendInvitationEmail(data) {
-                const inviteLink = `${baseUrl}/accept-invitation?id=${data.invitation.id}`;
-                try {
-                    const emailSent = await sesConnector.sendEmail(
-                        data.invitation.email,
-                        `You're invited to join ${data.organization.name} on Sarge!`,
-                        `Hello!\n\nYou've been invited to join the organization "${data.organization.name}" on Sarge.\n\nPlease click the following link to accept the invitation:\n\n${inviteLink}`
-                    );
-                    if (!emailSent) {
-                        console.error('SES reported failure to send invitation email');
-                    }
-                } catch (error) {
-                    console.error('Failed to send invitation email:', error);
-                }
+                await InvitationService.sendInvitationEmail(data.invitation.id);
+            },
+            organizationHooks: {
+                // live invites were already rejected; clear stale ones so @@unique([email, organizationId]) doesn't 500
+                beforeCreateInvitation: async ({ invitation }) => {
+                    await prisma.invitation.deleteMany({
+                        where: {
+                            email: invitation.email,
+                            organizationId: invitation.organizationId,
+                        },
+                    });
+                },
             },
         }),
         adminPlugin({
             ac: adminAccessControl,
             roles: { superuser },
             adminRoles: [SUPER_USER_ROLE],
+        }),
+        emailOTP({
+            overrideDefaultEmailVerification: true,
+            otpLength: 6,
+            expiresIn: 60 * 5,
+            allowedAttempts: 3,
+            storeOTP: 'hashed',
+            async sendVerificationOTP({ email, otp, type }) {
+                if (type !== 'email-verification') return;
+
+                // the self-hosted superuser is pre-verified, so don't email them a code
+                const existing = await prisma.user.findUnique({
+                    where: { email },
+                    select: { emailVerified: true },
+                });
+                if (existing?.emailVerified) return;
+
+                if (process.env.NODE_ENV !== 'production') {
+                    console.warn(`[dev] verification code for ${email}: ${otp}`);
+                }
+
+                try {
+                    await sendVerificationCodeEmail(email, otp);
+                } catch (error) {
+                    console.error('Failed to send verification code email:', error);
+                }
+            },
         }),
     ],
 });

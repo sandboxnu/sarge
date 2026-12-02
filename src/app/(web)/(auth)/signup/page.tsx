@@ -11,61 +11,15 @@ import {
     FieldDescription,
 } from '@/lib/components/ui/Field';
 import { Input } from '@/lib/components/ui/Input';
+import { PasswordInput } from '@/lib/components/ui/PasswordInput';
 import useSignUpPage from '@/lib/hooks/useSignUpPage';
+import VerifyEmailCode from '@/lib/components/auth/VerifyEmailCode';
 
 export default function SignupPage() {
-    const {
-        form,
-        verificationPendingEmail,
-        resending,
-        didResend,
-        onSubmit,
-        handleResendVerification,
-    } = useSignUpPage();
+    const { form, verificationPendingEmail, onSubmit } = useSignUpPage();
 
     if (verificationPendingEmail) {
-        return (
-            <div>
-                <div className="mb-6 flex flex-col items-center gap-2 text-center">
-                    <h1 className="text-display-xs">Check your email</h1>
-                    {/* TODO(brad) - this email eventually will be customizable in the admin panel */}
-                    <p className="text-body-s text-sarge-gray-600">
-                        We've sent a verification link to{' '}
-                        <span className="text-sarge-gray-800 font-medium">
-                            {verificationPendingEmail}
-                        </span>
-                        . Click it to finish creating your account. The link expires in 1 hour.
-                    </p>
-                </div>
-
-                {didResend ? (
-                    <div className="border-sarge-primary-200 bg-sarge-primary-100 mb-4 rounded-lg border p-4">
-                        <p className="text-body-s text-sarge-gray-800">
-                            New verification link sent.
-                        </p>
-                    </div>
-                ) : (
-                    <Button
-                        type="button"
-                        variant="primary"
-                        onClick={handleResendVerification}
-                        disabled={resending}
-                        className="text-label-s text-sarge-gray-50 h-11 w-full px-4"
-                    >
-                        {resending ? 'Sending...' : 'Resend verification link'}
-                    </Button>
-                )}
-
-                <div className="mt-4 flex items-center justify-center gap-1 py-1">
-                    <Link
-                        href="/signin"
-                        className="text-label-xs text-sarge-primary-500 hover:underline"
-                    >
-                        Back to sign in
-                    </Link>
-                </div>
-            </div>
-        );
+        return <VerifyEmailCode email={verificationPendingEmail} />;
     }
 
     return (
@@ -132,10 +86,9 @@ export default function SignupPage() {
                                 <FieldLabel htmlFor="password" className="text-label-s">
                                     Password
                                 </FieldLabel>
-                                <Input
+                                <PasswordInput
                                     {...field}
                                     id="password"
-                                    type="password"
                                     placeholder="Your Password"
                                     aria-invalid={fieldState.invalid}
                                     disabled={form.formState.isSubmitting}
@@ -146,6 +99,29 @@ export default function SignupPage() {
                                         Password must be at least 8 characters
                                     </FieldDescription>
                                 )}
+                                <FieldError
+                                    errors={fieldState.error ? [fieldState.error] : undefined}
+                                />
+                            </Field>
+                        )}
+                    />
+
+                    <Controller
+                        name="confirmPassword"
+                        control={form.control}
+                        render={({ field, fieldState }) => (
+                            <Field className="gap-2">
+                                <FieldLabel htmlFor="confirmPassword" className="text-label-s">
+                                    Confirm Password
+                                </FieldLabel>
+                                <PasswordInput
+                                    {...field}
+                                    id="confirmPassword"
+                                    placeholder="Re-enter Your Password"
+                                    aria-invalid={fieldState.invalid}
+                                    disabled={form.formState.isSubmitting}
+                                    className="text-body-s h-11"
+                                />
                                 <FieldError
                                     errors={fieldState.error ? [fieldState.error] : undefined}
                                 />
@@ -176,6 +152,13 @@ export default function SignupPage() {
                         className="text-label-xs text-sarge-primary-500 hover:underline"
                     >
                         Sign In
+                    </Link>
+                    <p className="text-label-xs text-sarge-gray-600">or</p>
+                    <Link
+                        href="/reset-password"
+                        className="text-label-xs text-sarge-primary-500 font-medium hover:underline"
+                    >
+                        Reset Password
                     </Link>
                 </div>
             </form>
