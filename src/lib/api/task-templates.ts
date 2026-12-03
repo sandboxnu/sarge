@@ -5,7 +5,6 @@ import {
     type TaskTemplateDTO,
     type TaskTemplateEditorSaveDTO,
 } from '@/lib/schemas/task-template.schema';
-import { type TaskTemplateListSort } from '@/lib/types/task-template.types';
 
 /**
  * GET /api/task-templates/:taskTemplateId
@@ -43,7 +42,8 @@ export async function searchTaskTemplates(title: string): Promise<TaskTemplateLi
 export async function getTaskTemplateList(
     page: number,
     limit: number,
-    sort?: TaskTemplateListSort
+    /** 'recent' = newest first (Home dashboard). */
+    sort?: 'recent'
 ): Promise<{ data: TaskTemplateListItemDTO[]; total: number }> {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (sort) params.set('sort', sort);

@@ -32,7 +32,7 @@ export interface ReadyForReviewItem {
     positionTitle: string;
     candidateName: string;
     /** Application.updatedAt; there is no dedicated graded-at timestamp. */
-    gradedAt: string;
+    gradedAt: Date;
     /** Assigned reviewers who have reviewed every task. */
     reviewsCompleted: number;
     /** Reviewers assigned to the assessment, i.e. reviews needed. */

@@ -13,8 +13,8 @@ export function getReviewHref(item: { positionId: string; applicationId: string 
 }
 
 /** Counts positions by status; archived positions only count toward `archived`. */
-export function getLiveAssessmentCounts(
-    liveAssessments: LiveAssessmentSummary[]
+export function countLiveAssessments(
+    liveAssessments: { archived: boolean; status: LiveAssessmentStatus }[]
 ): LiveAssessmentCounts {
     const counts: LiveAssessmentCounts = {
         inProgress: 0,

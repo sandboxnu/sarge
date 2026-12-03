@@ -27,11 +27,10 @@ export type PositionWithCounts = {
     createdAt: Date;
 };
 
-// Optional ordering/size for the position list. 'recent' = newest first (Home dashboard).
-export type PositionListSort = 'recent';
-
+// Optional ordering/size for the position list.
 export type PositionListOptions = {
-    sort?: PositionListSort;
+    /** 'recent' = newest first (Home dashboard). */
+    sort?: 'recent';
     limit?: number;
     /** Filter by archived state; omit for both. */
     archived?: boolean;

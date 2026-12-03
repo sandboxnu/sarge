@@ -10,9 +10,14 @@ import {
 import {
     type AwaitingYourReviewItem,
     type ContinueGradingItem,
+    type LiveAssessmentCounts,
     type LiveAssessmentSummary,
 } from '@/lib/types/reviewing.types';
-import { getLiveAssessmentStatus, getReviewCounts } from '@/lib/utils/reviewing.utils';
+import {
+    countLiveAssessments,
+    getLiveAssessmentStatus,
+    getReviewCounts,
+} from '@/lib/utils/reviewing.utils';
 
 async function createPosition(
     positionRequest: CreatePositionDTO,
@@ -460,6 +465,32 @@ async function getLiveAssessmentsByOrgId(
     });
 }
 
+/**
+ * Status counts for the Home dashboard. Same positions and status rules as
+ * getLiveAssessmentsByOrgId, but it only reads application statuses, not tasks or reviews.
+ */
+async function getLiveAssessmentCountsByOrgId(orgId: string): Promise<LiveAssessmentCounts> {
+    const positions = await prisma.position.findMany({
+        where: { orgId, assessmentId: { not: null }, applications: { some: {} } },
+        select: {
+            archived: true,
+            applications: { select: { assessmentStatus: true } },
+        },
+    });
+
+    return countLiveAssessments(
+        positions.map((position) => {
+            const { reviewedCount, remainingCount } = getReviewCounts(
+                position.applications.map((application) => application.assessmentStatus)
+            );
+            return {
+                archived: position.archived,
+                status: getLiveAssessmentStatus(reviewedCount, remainingCount),
+            };
+        })
+    );
+}
+
 function getReviewerProgress(
     tasks: { reviews: { reviewerId: string; updatedAt: Date; reviewer: { name: string } }[] }[]
 ) {
@@ -493,6 +524,7 @@ const PositionService = {
     updatePosition,
     getPositionsByTitle,
     getLiveAssessmentsByOrgId,
+    getLiveAssessmentCountsByOrgId,
 };
 
 export default PositionService;

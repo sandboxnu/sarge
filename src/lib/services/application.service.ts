@@ -505,13 +505,17 @@ async function getReadyForReview(orgId: string, limit: number): Promise<ReadyFor
             positionId: application.positionId,
             positionTitle: application.position.title,
             candidateName: application.candidate.name,
-            gradedAt: application.updatedAt.toISOString(),
+            gradedAt: application.updatedAt,
             ...getReviewCompletion(application.assessment),
         })),
     };
 }
 
-/** "1/2 Reviewed": assigned reviewers who have reviewed every task, out of all assigned. */
+/**
+ * Counts for the "x/y Reviewed" chip. A reviewer counts as done once they've reviewed every
+ * task in the assessment. `reviewsNeeded` is the number of assigned reviewers, and
+ * `reviewsCompleted` is how many of them are done.
+ */
 function getReviewCompletion(
     assessment: {
         reviewers: { id: string }[];

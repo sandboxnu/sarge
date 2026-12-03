@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, getReadyForReview } from '@/lib/api/applications';
+import { getReadyForReview } from '@/lib/api/applications';
 import { useSession } from '@/lib/auth/auth-client';
 import { type ReadyForReviewItem } from '@/lib/types/reviewing.types';
+import { HttpException } from '@/lib/utils/errors.utils';
 
 /**
  * Graded, undecided applications for the Home dashboard. The endpoint is recruiter-or-above;
@@ -28,7 +29,7 @@ export default function useReadyForReview() {
         } catch (err) {
             setItems([]);
             setTotal(0);
-            if (!(err instanceof ApiError && err.status === 403)) {
+            if (!(err instanceof HttpException && err.status === 403)) {
                 setError((err as Error).message);
             }
         } finally {

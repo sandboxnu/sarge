@@ -10,10 +10,25 @@ import {
     type PositionListOptions,
 } from '@/lib/types/position.types';
 import { type Position } from '@/generated/prisma';
-import { type LiveAssessmentSummary } from '@/lib/types/reviewing.types';
+import { type LiveAssessmentCounts, type LiveAssessmentSummary } from '@/lib/types/reviewing.types';
 
 export async function getLiveAssessments(): Promise<LiveAssessmentSummary[]> {
     const res = await fetch('/api/positions/live-assessments');
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        throw new Error(json.message);
+    }
+
+    return json.data;
+}
+
+/**
+ * GET /api/positions/live-assessments/counts
+ */
+export async function getLiveAssessmentCounts(): Promise<LiveAssessmentCounts> {
+    const res = await fetch('/api/positions/live-assessments/counts');
 
     const json = await res.json();
 

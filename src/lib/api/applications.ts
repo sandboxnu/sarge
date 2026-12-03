@@ -1,16 +1,7 @@
 import { type Application } from '@/generated/prisma';
 import { type ApplicationWithReviewData } from '@/lib/types/position.types';
-import { type ReadyForReviewResult } from '@/lib/types/reviewing.types';
-
-/** Error carrying the HTTP status, so callers can treat e.g. 403 differently. */
-export class ApiError extends Error {
-    constructor(
-        message: string,
-        public status: number
-    ) {
-        super(message);
-    }
-}
+import { type ReadyForReviewItem, type ReadyForReviewResult } from '@/lib/types/reviewing.types';
+import { HttpException } from '@/lib/utils/errors.utils';
 
 /**
  * GET /api/applications/ready-for-review[?limit=N]
@@ -25,10 +16,19 @@ export async function getReadyForReview(limit?: number): Promise<ReadyForReviewR
     const json = await res.json();
 
     if (!res.ok) {
-        throw new ApiError(json.message, res.status);
+        // Keeps the status so callers can tell a 403 apart from other failures.
+        throw new HttpException(res.status, json.message);
     }
 
-    return json.data;
+    // JSON carries dates as ISO strings; turn them back into Dates.
+    const data: {
+        items: (Omit<ReadyForReviewItem, 'gradedAt'> & { gradedAt: string })[];
+        total: number;
+    } = json.data;
+    return {
+        total: data.total,
+        items: data.items.map((item) => ({ ...item, gradedAt: new Date(item.gradedAt) })),
+    };
 }
 
 /**

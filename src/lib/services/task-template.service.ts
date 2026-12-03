@@ -9,7 +9,6 @@ import type {
 import { prisma } from '@/lib/prisma';
 import { NotFoundException, ConflictException } from '@/lib/utils/errors.utils';
 import { createDuplicateTitle } from '@/lib/utils/template.utils';
-import type { TaskTemplateListSort } from '@/lib/types/task-template.types';
 
 type TaskTemplateListQueryResult = Prisma.TaskTemplateGetPayload<{
     include: {
@@ -55,7 +54,7 @@ async function getAllTaskTemplates(
     orgId: string,
     page?: number,
     limit?: number,
-    sort?: TaskTemplateListSort
+    sort?: 'recent'
 ): Promise<{ data: TaskTemplateListItemDTO[]; total: number }> {
     page = page ?? 0; // not sure if this is the kind of solution we are looking for (essentially grab all if not defined)
     limit = limit ?? Number.MAX_SAFE_INTEGER;
