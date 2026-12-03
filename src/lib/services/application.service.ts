@@ -7,7 +7,13 @@ import type {
     ApplicationDisplayInfo,
     ApplicationWithReviewData,
 } from '@/lib/types/position.types';
-import { AssessmentStatus, type Application } from '@/generated/prisma';
+import {
+    AssessmentStatus,
+    DecisionStatus,
+    type Application,
+    type Prisma,
+} from '@/generated/prisma';
+import { type ReadyForReviewResult } from '@/lib/types/reviewing.types';
 
 async function validatePositionAccess(positionId: string, orgId: string) {
     const position = await prisma.position.findUnique({
@@ -459,7 +465,74 @@ async function getApplicationsByName(orgId: string, name: string): Promise<Appli
     return applications;
 }
 
+/**
+ * Graded applications with no decision yet, on the org's non-archived positions,
+ * most recently updated first. `total` counts every match; `items` is capped at `limit`.
+ */
+async function getReadyForReview(orgId: string, limit: number): Promise<ReadyForReviewResult> {
+    const where: Prisma.ApplicationWhereInput = {
+        assessmentStatus: AssessmentStatus.GRADED,
+        decisionStatus: DecisionStatus.PENDING,
+        position: { orgId, archived: false },
+    };
+
+    const [applications, total] = await prisma.$transaction([
+        prisma.application.findMany({
+            where,
+            orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+            take: limit,
+            select: {
+                id: true,
+                positionId: true,
+                updatedAt: true,
+                candidate: { select: { name: true } },
+                position: { select: { title: true } },
+                assessment: {
+                    select: {
+                        reviewers: { select: { id: true } },
+                        tasks: { select: { reviews: { select: { reviewerId: true } } } },
+                    },
+                },
+            },
+        }),
+        prisma.application.count({ where }),
+    ]);
+
+    return {
+        total,
+        items: applications.map((application) => ({
+            applicationId: application.id,
+            positionId: application.positionId,
+            positionTitle: application.position.title,
+            candidateName: application.candidate.name,
+            gradedAt: application.updatedAt,
+            ...getReviewCompletion(application.assessment),
+        })),
+    };
+}
+
+/**
+ * Counts for the "x/y Reviewed" chip. A reviewer counts as done once they've reviewed every
+ * task in the assessment. `reviewsNeeded` is the number of assigned reviewers, and
+ * `reviewsCompleted` is how many of them are done.
+ */
+function getReviewCompletion(
+    assessment: {
+        reviewers: { id: string }[];
+        tasks: { reviews: { reviewerId: string }[] }[];
+    } | null
+): { reviewsCompleted: number; reviewsNeeded: number } {
+    if (!assessment) return { reviewsCompleted: 0, reviewsNeeded: 0 };
+    const reviewsCompleted = assessment.reviewers.filter((reviewer) =>
+        assessment.tasks.every((task) =>
+            task.reviews.some((review) => review.reviewerId === reviewer.id)
+        )
+    ).length;
+    return { reviewsCompleted, reviewsNeeded: assessment.reviewers.length };
+}
+
 const ApplicationService = {
+    getReadyForReview,
     addApplicationToPosition,
     batchAddApplicationsToPosition,
     getPositionApplications,

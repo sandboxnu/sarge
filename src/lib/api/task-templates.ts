@@ -37,13 +37,17 @@ export async function searchTaskTemplates(title: string): Promise<TaskTemplateLi
 }
 
 /**
- * GET /api/task-templates?page=...&limit=...
+ * GET /api/task-templates?page=...&limit=...[&sort=recent]
  */
 export async function getTaskTemplateList(
     page: number,
-    limit: number
+    limit: number,
+    /** 'recent' = newest first (Home dashboard). */
+    sort?: 'recent'
 ): Promise<{ data: TaskTemplateListItemDTO[]; total: number }> {
-    const res = await fetch(`/api/task-templates?page=${page}&limit=${limit}`);
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (sort) params.set('sort', sort);
+    const res = await fetch(`/api/task-templates?${params}`);
 
     const json = await res.json();
 

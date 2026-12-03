@@ -3,7 +3,12 @@ import { UserRoundCheck } from 'lucide-react';
 import { Chip } from '@/lib/components/ui/Chip';
 import { Skeleton } from '@/lib/components/ui/Skeleton';
 import { formatTimeAgo } from '@/lib/utils/date.utils';
-import { formatFinishedReviewers } from '@/lib/utils/reviewing.utils';
+import {
+    formatFinishedReviewers,
+    getAwaitingYourReviewItems,
+    getContinueGradingItems,
+    getReviewHref,
+} from '@/lib/utils/reviewing.utils';
 import {
     type AwaitingYourReviewItem,
     type ContinueGradingItem,
@@ -13,10 +18,6 @@ import {
 interface SidePanelSectionProps {
     liveAssessments: LiveAssessmentSummary[];
     loading: boolean;
-}
-
-function reviewHref(item: { positionId: string; applicationId: string }) {
-    return `/crm/reviewing/position/${item.positionId}/application/${item.applicationId}`;
 }
 
 const ROW_CLASSES =
@@ -47,7 +48,7 @@ function SectionHeading({ children }: { children: string }) {
 function ContinueGradingRow({ item }: { item: ContinueGradingItem }) {
     return (
         <li>
-            <Link href={reviewHref(item)} className={ROW_CLASSES}>
+            <Link href={getReviewHref(item)} className={ROW_CLASSES}>
                 <div className="flex min-w-0 items-center gap-2">
                     <h3
                         className="text-label-s text-sarge-gray-800 truncate"
@@ -76,7 +77,7 @@ function AwaitingYourReviewRow({ item }: { item: AwaitingYourReviewItem }) {
 
     return (
         <li>
-            <Link href={reviewHref(item)} className={ROW_CLASSES}>
+            <Link href={getReviewHref(item)} className={ROW_CLASSES}>
                 <h3
                     className="text-label-s text-sarge-gray-800 truncate"
                     title={item.positionTitle}
@@ -94,14 +95,8 @@ function AwaitingYourReviewRow({ item }: { item: AwaitingYourReviewItem }) {
     );
 }
 
-function activePositions(liveAssessments: LiveAssessmentSummary[]) {
-    return liveAssessments.filter((item) => !item.archived);
-}
-
 export function ContinueGradingSection({ liveAssessments, loading }: SidePanelSectionProps) {
-    const items = activePositions(liveAssessments)
-        .flatMap((position) => position.continueGrading)
-        .sort((a, b) => b.lastEditedAt.localeCompare(a.lastEditedAt));
+    const items = getContinueGradingItems(liveAssessments);
 
     return (
         <section className="flex h-[250px] shrink-0 flex-col gap-2 pt-4 pb-2">
@@ -122,11 +117,7 @@ export function ContinueGradingSection({ liveAssessments, loading }: SidePanelSe
 }
 
 export function AwaitingReviewSection({ liveAssessments, loading }: SidePanelSectionProps) {
-    const activityAt = (item: AwaitingYourReviewItem) =>
-        item.lastFinishedAt ?? item.submittedAt ?? '';
-    const items = activePositions(liveAssessments)
-        .flatMap((position) => position.awaitingYourReview)
-        .sort((a, b) => activityAt(b).localeCompare(activityAt(a)));
+    const items = getAwaitingYourReviewItems(liveAssessments);
 
     return (
         <section className="border-sarge-gray-200 flex min-h-0 flex-1 flex-col gap-2 border-t pt-4">

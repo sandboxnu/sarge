@@ -32,11 +32,14 @@ export async function GET(request: NextRequest) {
 
         const page = isNaN(parseInt(pageParam)) ? 0 : parseInt(pageParam);
         const limit = isNaN(parseInt(limitParam)) ? 10 : parseInt(limitParam);
+        // Only 'recent' is supported; anything else keeps the default (unordered) list.
+        const sort = searchParams.get('sort') === 'recent' ? 'recent' : undefined;
 
         const result = await TaskTemplateService.getAllTaskTemplates(
             session.activeOrganizationId,
             page,
-            limit
+            limit,
+            sort
         );
         return Response.json({ data: result.data, total: result.total }, { status: 200 });
     } catch (err) {

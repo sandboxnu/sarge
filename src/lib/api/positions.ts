@@ -7,12 +7,28 @@ import {
     type BatchAddResult,
     type BatchRemoveResult,
     type PositionWithCounts,
+    type PositionListOptions,
 } from '@/lib/types/position.types';
 import { type Position } from '@/generated/prisma';
-import { type LiveAssessmentSummary } from '@/lib/types/reviewing.types';
+import { type LiveAssessmentCounts, type LiveAssessmentSummary } from '@/lib/types/reviewing.types';
 
 export async function getLiveAssessments(): Promise<LiveAssessmentSummary[]> {
     const res = await fetch('/api/positions/live-assessments');
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        throw new Error(json.message);
+    }
+
+    return json.data;
+}
+
+/**
+ * GET /api/positions/live-assessments/counts
+ */
+export async function getLiveAssessmentCounts(): Promise<LiveAssessmentCounts> {
+    const res = await fetch('/api/positions/live-assessments/counts');
 
     const json = await res.json();
 
@@ -126,10 +142,17 @@ export async function getPosition(positionId: string): Promise<Position> {
 }
 
 /**
- * GET /api/positions
+ * GET /api/positions[?sort=recent][&limit=...][&archived=true|false]
  */
-export async function getPositions(): Promise<PositionWithCounts[]> {
-    const res = await fetch('/api/positions');
+export async function getPositions(
+    options: PositionListOptions = {}
+): Promise<PositionWithCounts[]> {
+    const params = new URLSearchParams();
+    if (options.sort) params.set('sort', options.sort);
+    if (options.limit) params.set('limit', String(options.limit));
+    if (options.archived !== undefined) params.set('archived', String(options.archived));
+    const query = params.toString();
+    const res = await fetch(query ? `/api/positions?${query}` : '/api/positions');
 
     const json = await res.json();
 

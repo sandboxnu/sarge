@@ -53,7 +53,8 @@ async function getTaskTemplate(id: string, orgId: string): Promise<TaskTemplateE
 async function getAllTaskTemplates(
     orgId: string,
     page?: number,
-    limit?: number
+    limit?: number,
+    sort?: 'recent'
 ): Promise<{ data: TaskTemplateListItemDTO[]; total: number }> {
     page = page ?? 0; // not sure if this is the kind of solution we are looking for (essentially grab all if not defined)
     limit = limit ?? Number.MAX_SAFE_INTEGER;
@@ -67,6 +68,8 @@ async function getAllTaskTemplates(
                 author: { select: { id: true, name: true } },
                 _count: { select: { assessments: true } },
             },
+            // id breaks createdAt ties so pages stay stable
+            orderBy: sort === 'recent' ? [{ createdAt: 'desc' }, { id: 'desc' }] : undefined,
             skip: page * limit,
             take: limit,
         }),

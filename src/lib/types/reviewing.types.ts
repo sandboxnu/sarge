@@ -1,5 +1,13 @@
 export type LiveAssessmentStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
 
+/** Live assessments (positions) by status. Status counts exclude archived positions. */
+export type LiveAssessmentCounts = {
+    inProgress: number;
+    notStarted: number;
+    completed: number;
+    archived: number;
+};
+
 export interface LiveAssessmentSummary {
     positionId: string;
     positionTitle: string;
@@ -15,6 +23,26 @@ export interface LiveAssessmentSummary {
     reviewTargetApplicationId: string;
     continueGrading: ContinueGradingItem[];
     awaitingYourReview: AwaitingYourReviewItem[];
+}
+
+/** A fully graded application still waiting on an accept/reject decision. */
+export interface ReadyForReviewItem {
+    applicationId: string;
+    positionId: string;
+    positionTitle: string;
+    candidateName: string;
+    /** Application.updatedAt; there is no dedicated graded-at timestamp. */
+    gradedAt: Date;
+    /** Assigned reviewers who have reviewed every task. */
+    reviewsCompleted: number;
+    /** Reviewers assigned to the assessment, i.e. reviews needed. */
+    reviewsNeeded: number;
+}
+
+export interface ReadyForReviewResult {
+    items: ReadyForReviewItem[];
+    /** Count of all matching applications, even when `items` is limited. */
+    total: number;
 }
 
 export interface ContinueGradingItem {
