@@ -7,6 +7,8 @@ import { Button } from '@/lib/components/ui/Button';
 import { cn } from '@/lib/utils/cn.utils';
 import { usePathname } from 'next/navigation';
 
+const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? 'http://localhost:3001';
+
 /**
  * Title bar pinned above each tab's content. The title is derived from the
  * sidebar nav entry matching the current route, so it stays in sync with
@@ -44,11 +46,16 @@ export function PageHeader({ pageName, className }: { pageName?: string; classNa
         >
             <SidebarTrigger variant="icon" className="md:hidden" />
             <h1 className="text-label-s min-w-0 truncate">{title}</h1>
+            <Button asChild variant="link" className="text-label-s ml-auto h-auto">
+                <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+                    Docs
+                </a>
+            </Button>
             <Button
                 type="button"
                 variant="link"
                 onClick={() => setFeedbackOpen(true)}
-                className="text-label-s ml-auto h-auto"
+                className="text-label-s h-auto"
             >
                 Submit Feedback
             </Button>
