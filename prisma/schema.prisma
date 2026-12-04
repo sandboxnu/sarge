@@ -103,6 +103,7 @@ enum AssessmentStatus {
   NOT_SENT // Assessment created, but link has not been sent to candidate yet
   NOT_STARTED // Assessment created and link sent to candidate, but candidate has not started yet
   IN_PROGRESS // Candidate has started the assessment but not yet submitted
+  TIMED_OUT // Candidate started the assessment but didnt submit it before the time ran out
   SUBMITTED // Candidate completed and submitted assessment
   EXPIRED // Assessment deadline passed without submission
   GRADED // Assessment graded by reviewer
