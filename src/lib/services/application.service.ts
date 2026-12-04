@@ -14,6 +14,7 @@ import {
     type Prisma,
 } from '@/generated/prisma';
 import { type ReadyForReviewResult } from '@/lib/types/reviewing.types';
+import AssessmentTimeoutService from '@/lib/services/assessment-timeout.service';
 
 async function validatePositionAccess(positionId: string, orgId: string) {
     const position = await prisma.position.findUnique({
@@ -254,6 +255,8 @@ async function getPositionApplications(
     orgId: string
 ): Promise<ApplicationDisplayInfo[]> {
     await validatePositionAccess(positionId, orgId);
+
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
 
     const applications = await prisma.application.findMany({
         where: { positionId },

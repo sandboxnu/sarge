@@ -262,6 +262,7 @@ model Assessment {
   applicationId        String    @unique
   assessmentTemplateId String
   assignedAt           DateTime  @default(now())
+  openedAt             DateTime?
   submittedAt          DateTime?
   deadline             DateTime?
 

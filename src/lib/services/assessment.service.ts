@@ -15,6 +15,7 @@ import type { CandidateAssessment } from '@/lib/types/candidate-assessment.types
 import type { BlockNoteContent } from '@/lib/types/task-template.types';
 import type { TestCaseDTO } from '@/lib/schemas/task-template.schema';
 import emailService from '@/lib/services/email.service';
+import AssessmentTimeoutService from '@/lib/services/assessment-timeout.service';
 
 async function getAssessmentWithRelations(
     id: string,
@@ -289,6 +290,18 @@ async function updateAssessmentReviewers(
 }
 
 async function getAssessmentForCandidate(assessmentId: string): Promise<CandidateAssessment> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ assessmentId });
+
+    await prisma.assessment.updateMany({
+        where: {
+            id: assessmentId,
+            openedAt: null,
+            submittedAt: null,
+            OR: [{ deadline: null }, { deadline: { gt: new Date() } }],
+        },
+        data: { openedAt: new Date() },
+    });
+
     const assessment = await prisma.assessment.findFirst({
         where: {
             id: assessmentId,
