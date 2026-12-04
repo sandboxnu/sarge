@@ -27,8 +27,8 @@ export default function ReviewApplication({
         goPrevTask,
         goNextTask,
         refetch,
-        score,
-        setScore,
+        rating,
+        setRating,
     } = useApplicationReview(applicationId);
 
     const { applications, goToApplication, goPrevApplication, goNextApplication } =
@@ -100,8 +100,8 @@ export default function ReviewApplication({
                             task={currentTaskData}
                             onPrev={goPrevTask}
                             onNext={goNextTask}
-                            score={score}
-                            onScoreChange={setScore}
+                            rating={rating}
+                            onRatingChange={setRating}
                             commentText={commentText}
                             onCommentChange={setCommentText}
                             onSubmitComment={submitComment}

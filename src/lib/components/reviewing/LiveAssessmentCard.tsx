@@ -52,7 +52,7 @@ export default function LiveAssessmentCard({ item }: { item: LiveAssessmentSumma
                         </p>
                     </div>
 
-                    <SummaryCircle />
+                    <SummaryCircle counts={item.ratingCounts} />
                 </div>
             </div>
         </Link>

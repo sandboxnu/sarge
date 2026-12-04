@@ -270,14 +270,21 @@ model Assessment {
   reviewers          User[]
 }
 
+enum PerformanceRating {
+  EXCEEDING_EXPECTATIONS
+  MEETS_EXPECTATIONS
+  BELOW_EXPECTATIONS
+  NEEDS_DEVELOPMENT
+}
+
 // A review of an assessment submitted by a reviewer, including a rating and feedback.
 model Review {
-  id         String   @id @unique @default(cuid())
+  id         String             @id @unique @default(cuid())
   taskId     String
   reviewerId String
-  score      Int?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  rating     PerformanceRating?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
 
   comments Comment[]
   task     Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
