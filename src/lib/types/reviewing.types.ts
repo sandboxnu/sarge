@@ -1,4 +1,7 @@
+import { type PerformanceRating } from '@/generated/prisma';
+
 export type LiveAssessmentStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+export type RatingCounts = Record<PerformanceRating | 'UNGRADED', number>;
 
 export interface LiveAssessmentSummary {
     positionId: string;
@@ -15,6 +18,7 @@ export interface LiveAssessmentSummary {
     reviewTargetApplicationId: string;
     continueGrading: ContinueGradingItem[];
     awaitingYourReview: AwaitingYourReviewItem[];
+    ratingCounts: RatingCounts;
 }
 
 export interface ContinueGradingItem {

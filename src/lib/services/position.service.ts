@@ -7,6 +7,7 @@ import {
     type AwaitingYourReviewItem,
     type ContinueGradingItem,
     type LiveAssessmentSummary,
+    type RatingCounts,
 } from '@/lib/types/reviewing.types';
 import { getLiveAssessmentStatus, getReviewCounts } from '@/lib/utils/reviewing.utils';
 
@@ -347,9 +348,11 @@ async function getLiveAssessmentsByOrgId(
                             reviewers: { select: { id: true } },
                             tasks: {
                                 select: {
+                                    submittedAt: true,
                                     reviews: {
                                         select: {
                                             reviewerId: true,
+                                            rating: true,
                                             updatedAt: true,
                                             reviewer: { select: { name: true } },
                                         },
@@ -374,6 +377,13 @@ async function getLiveAssessmentsByOrgId(
         let lastActivity = position.updatedAt.getTime();
         const continueGrading: ContinueGradingItem[] = [];
         const awaitingYourReview: AwaitingYourReviewItem[] = [];
+        const ratingCounts: RatingCounts = {
+            EXCEEDING_EXPECTATIONS: 0,
+            MEETS_EXPECTATIONS: 0,
+            BELOW_EXPECTATIONS: 0,
+            NEEDS_DEVELOPMENT: 0,
+            UNGRADED: 0,
+        };
 
         for (const application of applications) {
             lastActivity = Math.max(lastActivity, application.updatedAt.getTime());
@@ -383,6 +393,17 @@ async function getLiveAssessmentsByOrgId(
             const reviews = assessment.tasks.flatMap((task) => task.reviews);
             for (const review of reviews) {
                 lastActivity = Math.max(lastActivity, review.updatedAt.getTime());
+            }
+
+            for (const task of assessment.tasks) {
+                if (!task.submittedAt) continue;
+                let rated = 0;
+                for (const review of task.reviews) {
+                    if (review.rating === null) continue;
+                    ratingCounts[review.rating]++;
+                    rated++;
+                }
+                if (rated === 0) ratingCounts.UNGRADED++;
             }
 
             if (application.assessmentStatus !== AssessmentStatus.SUBMITTED) continue;
@@ -442,6 +463,7 @@ async function getLiveAssessmentsByOrgId(
                 reviewTargetApplicationId: reviewTarget.id,
                 continueGrading,
                 awaitingYourReview,
+                ratingCounts,
             },
         ];
     });

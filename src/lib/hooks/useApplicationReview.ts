@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { type PerformanceRating } from '@/generated/prisma';
 import { getApplicationForReview } from '@/lib/api/applications';
 import { type ApplicationWithReviewData } from '@/lib/types/position.types';
 
@@ -42,14 +43,14 @@ export default function useApplicationReview(applicationId: string | null) {
     const totalTasks = tasks.length;
     const currentTaskData = tasks[currentTask] ?? null;
 
-    const [scoreDrafts, setScoreDrafts] = useState<Record<string, string>>({});
+    const [ratingDrafts, setRatingDrafts] = useState<Record<string, PerformanceRating>>({});
 
-    const score = currentTaskData
-        ? (scoreDrafts[currentTaskData.id] ?? String(currentTaskData.reviews[0]?.score ?? ''))
-        : '';
-    const setScore = (value: string) => {
+    const rating = currentTaskData
+        ? (ratingDrafts[currentTaskData.id] ?? currentTaskData.reviews[0]?.rating ?? null)
+        : null;
+    const setRating = (value: PerformanceRating) => {
         if (!currentTaskData) return;
-        setScoreDrafts((prev) => ({ ...prev, [currentTaskData.id]: value }));
+        setRatingDrafts((prev) => ({ ...prev, [currentTaskData.id]: value }));
     };
     // NOTE(laith): probably temporary, but basic ring buffer implementation
     const goPrevTask = () =>
@@ -68,7 +69,7 @@ export default function useApplicationReview(applicationId: string | null) {
         goPrevTask,
         goNextTask,
         refetch,
-        score,
-        setScore,
+        rating,
+        setRating,
     };
 }

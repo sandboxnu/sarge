@@ -1,7 +1,7 @@
 'use client';
 
 import type { TaskWithReviewData } from '@/lib/types/position.types';
-import { TestVisibility } from '@/generated/prisma';
+import { type PerformanceRating, TestVisibility } from '@/generated/prisma';
 
 import ReviewerActions from '@/lib/components/reviewing/ReviewerActions';
 import TaskInfo from '@/lib/components/reviewing/TaskInfo';
@@ -17,8 +17,8 @@ type TaskReviewSidebarProps = {
 
     onPrev: () => void;
     onNext: () => void;
-    score: string;
-    onScoreChange: (value: string) => void;
+    rating: PerformanceRating | null;
+    onRatingChange: (value: PerformanceRating) => void;
     commentText: string;
     onCommentChange: (value: string) => void;
     onSubmitComment: () => void;
@@ -29,8 +29,8 @@ export default function TaskReviewSidebar({
     task,
     onPrev,
     onNext,
-    score,
-    onScoreChange,
+    rating,
+    onRatingChange,
     commentText,
     onCommentChange,
     onSubmitComment,
@@ -70,8 +70,8 @@ export default function TaskReviewSidebar({
                 <TaskInfo
                     publicTestCases={`${publicPassed}/${publicResults.length} passed`}
                     privateTestCases={`${privatePassed}/${privateResults.length} passed`}
-                    score={score}
-                    onScoreChange={onScoreChange}
+                    rating={rating}
+                    onRatingChange={onRatingChange}
                 />
             </ReviewerActions>
             <ReviewerActions title="Instructions">

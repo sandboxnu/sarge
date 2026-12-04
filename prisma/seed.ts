@@ -574,7 +574,7 @@ async function seedReviews() {
         await prisma.review.upsert({
             where: { id: reviewData.id },
             update: {
-                score: reviewData.score,
+                rating: reviewData.rating,
                 updatedAt: reviewData.updatedAt,
             },
             create: reviewData,
