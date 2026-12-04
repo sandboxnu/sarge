@@ -2,14 +2,23 @@ import { prisma } from '@/lib/prisma';
 import { type CreatePositionDTO, type UpdatePositionDTO } from '@/lib/schemas/position.schema';
 import { type Position, AssessmentStatus } from '@/generated/prisma';
 import { NotFoundException, ConflictException } from '@/lib/utils/errors.utils';
-import { type PositionWithCounts, type PositionPreviewData } from '@/lib/types/position.types';
+import {
+    type PositionWithCounts,
+    type PositionPreviewData,
+    type PositionListOptions,
+} from '@/lib/types/position.types';
 import {
     type AwaitingYourReviewItem,
     type ContinueGradingItem,
+    type LiveAssessmentCounts,
     type LiveAssessmentSummary,
     type RatingCounts,
 } from '@/lib/types/reviewing.types';
-import { getLiveAssessmentStatus, getReviewCounts } from '@/lib/utils/reviewing.utils';
+import {
+    countLiveAssessments,
+    getLiveAssessmentStatus,
+    getReviewCounts,
+} from '@/lib/utils/reviewing.utils';
 
 async function createPosition(
     positionRequest: CreatePositionDTO,
@@ -114,9 +123,18 @@ async function getPosition(positionId: string, orgId: string): Promise<Position>
     return position;
 }
 
-async function getPositionsByOrgId(orgId: string): Promise<PositionWithCounts[]> {
+async function getPositionsByOrgId(
+    orgId: string,
+    options: PositionListOptions = {}
+): Promise<PositionWithCounts[]> {
     const positions = await prisma.position.findMany({
-        where: { orgId },
+        where: {
+            orgId,
+            ...(options.archived !== undefined && { archived: options.archived }),
+        },
+        // id breaks createdAt ties so the newest-N cut is stable
+        orderBy: options.sort === 'recent' ? [{ createdAt: 'desc' }, { id: 'desc' }] : undefined,
+        take: options.limit,
         select: {
             id: true,
             title: true,
@@ -469,6 +487,32 @@ async function getLiveAssessmentsByOrgId(
     });
 }
 
+/**
+ * Status counts for the Home dashboard. Same positions and status rules as
+ * getLiveAssessmentsByOrgId, but it only reads application statuses, not tasks or reviews.
+ */
+async function getLiveAssessmentCountsByOrgId(orgId: string): Promise<LiveAssessmentCounts> {
+    const positions = await prisma.position.findMany({
+        where: { orgId, assessmentId: { not: null }, applications: { some: {} } },
+        select: {
+            archived: true,
+            applications: { select: { assessmentStatus: true } },
+        },
+    });
+
+    return countLiveAssessments(
+        positions.map((position) => {
+            const { reviewedCount, remainingCount } = getReviewCounts(
+                position.applications.map((application) => application.assessmentStatus)
+            );
+            return {
+                archived: position.archived,
+                status: getLiveAssessmentStatus(reviewedCount, remainingCount),
+            };
+        })
+    );
+}
+
 function getReviewerProgress(
     tasks: { reviews: { reviewerId: string; updatedAt: Date; reviewer: { name: string } }[] }[]
 ) {
@@ -502,6 +546,7 @@ const PositionService = {
     updatePosition,
     getPositionsByTitle,
     getLiveAssessmentsByOrgId,
+    getLiveAssessmentCountsByOrgId,
 };
 
 export default PositionService;

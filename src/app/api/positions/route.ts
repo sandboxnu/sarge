@@ -24,10 +24,24 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function GET(_req: NextRequest) {
+export async function GET(request: NextRequest) {
     try {
         const session = await getSession();
-        const positions = await PositionService.getPositionsByOrgId(session.activeOrganizationId);
+        const searchParams = request.nextUrl.searchParams;
+
+        // All optional: no params returns every position, unordered, as before.
+        const sort = searchParams.get('sort') === 'recent' ? 'recent' : undefined;
+        const limitParam = parseInt(searchParams.get('limit') ?? '');
+        const limit = Number.isInteger(limitParam) && limitParam > 0 ? limitParam : undefined;
+        const archivedParam = searchParams.get('archived');
+        const archived =
+            archivedParam === 'true' ? true : archivedParam === 'false' ? false : undefined;
+
+        const positions = await PositionService.getPositionsByOrgId(session.activeOrganizationId, {
+            sort,
+            limit,
+            archived,
+        });
 
         return Response.json({ data: positions }, { status: 200 });
     } catch (err) {
