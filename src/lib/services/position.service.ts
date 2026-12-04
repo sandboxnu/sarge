@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { type CreatePositionDTO, type UpdatePositionDTO } from '@/lib/schemas/position.schema';
 import { type Position, AssessmentStatus } from '@/generated/prisma';
 import { NotFoundException, ConflictException } from '@/lib/utils/errors.utils';
+import AssessmentTimeoutService from '@/lib/services/assessment-timeout.service';
 import {
     type PositionWithCounts,
     type PositionPreviewData,
@@ -126,6 +127,8 @@ async function getPositionsByOrgId(
     orgId: string,
     options: PositionListOptions = {}
 ): Promise<PositionWithCounts[]> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
+
     const positions = await prisma.position.findMany({
         where: {
             orgId,
@@ -196,6 +199,8 @@ async function updatePosition(
 }
 
 async function getPositionPreview(positionId: string, orgId: string): Promise<PositionPreviewData> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
+
     const position = await prisma.position.findFirst({
         where: { id: positionId, orgId },
         select: {
@@ -291,6 +296,8 @@ async function getPositionPreview(positionId: string, orgId: string): Promise<Po
 }
 
 async function getPositionsByTitle(title: string, orgId: string): Promise<PositionWithCounts[]> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
+
     const positions = await prisma.position.findMany({
         where: {
             orgId,
@@ -345,6 +352,8 @@ async function getLiveAssessmentsByOrgId(
     orgId: string,
     userId: string
 ): Promise<LiveAssessmentSummary[]> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
+
     const positions = await prisma.position.findMany({
         where: { orgId, assessmentId: { not: null } },
         select: {
@@ -470,6 +479,8 @@ async function getLiveAssessmentsByOrgId(
  * getLiveAssessmentsByOrgId, but it only reads application statuses, not tasks or reviews.
  */
 async function getLiveAssessmentCountsByOrgId(orgId: string): Promise<LiveAssessmentCounts> {
+    await AssessmentTimeoutService.markTimedOutAssessments({ orgId });
+
     const positions = await prisma.position.findMany({
         where: { orgId, assessmentId: { not: null }, applications: { some: {} } },
         select: {

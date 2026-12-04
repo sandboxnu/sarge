@@ -64,6 +64,7 @@ export default function useAssessment(assessmentId: string) {
         !!assessment &&
         !assessment.submittedAt &&
         (assessment.assessmentStatus === 'EXPIRED' ||
+            assessment.assessmentStatus === 'TIMED_OUT' ||
             (!!assessment.deadline && new Date(assessment.deadline).getTime() < Date.now()));
 
     const currentSectionIndexRef = useRef(currentSectionIndex);
