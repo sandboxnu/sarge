@@ -1,4 +1,4 @@
-import type { AssessmentStatus, DecisionStatus } from '@/generated/prisma';
+import type { AssessmentStatus, DecisionStatus, PerformanceRating } from '@/generated/prisma';
 import type { ChipVariant } from '@/lib/components/ui/Chip';
 
 /**
@@ -77,6 +77,42 @@ export function getDecisionStatusLabel(status: DecisionStatus): string {
         case 'PENDING':
         default:
             return 'Pending';
+    }
+}
+
+/**
+ * Get the chip variant for a given qualitative performance rating
+ */
+export function getPerformanceRatingVariant(rating: PerformanceRating): ChipVariant {
+    switch (rating) {
+        case 'EXCEEDING_EXPECTATIONS':
+            return 'primary';
+        case 'MEETS_EXPECTATIONS':
+            return 'success';
+        case 'BELOW_EXPECTATIONS':
+            return 'warning';
+        case 'NEEDS_DEVELOPMENT':
+            return 'error';
+        default:
+            return 'neutral';
+    }
+}
+
+/**
+ * Get the display label for a given qualitative performance rating
+ */
+export function getPerformanceRatingLabel(rating: PerformanceRating): string {
+    switch (rating) {
+        case 'EXCEEDING_EXPECTATIONS':
+            return 'Exceeds Expectations';
+        case 'MEETS_EXPECTATIONS':
+            return 'Meets Expectations';
+        case 'BELOW_EXPECTATIONS':
+            return 'Below Expectations';
+        case 'NEEDS_DEVELOPMENT':
+            return 'Needs Development';
+        default:
+            return rating;
     }
 }
 

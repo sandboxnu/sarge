@@ -1,6 +1,7 @@
 import type {
     DecisionStatus,
     AssessmentStatus,
+    PerformanceRating,
     Application,
     Assessment,
     Candidate,
@@ -12,6 +13,12 @@ import type {
     PositionTag,
     Prisma,
 } from '@/generated/prisma';
+
+export interface EvaluationDisplayInfo {
+    reviewerId: string;
+    reviewerName: string;
+    rating: PerformanceRating;
+}
 
 export type PositionWithCounts = {
     title: string;
@@ -56,6 +63,7 @@ export interface ApplicationDisplayInfo {
             name: string;
         }[];
     } | null;
+    evaluations: EvaluationDisplayInfo[];
 }
 
 export type ReviewWithComments = Review & {
