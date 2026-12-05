@@ -12,6 +12,8 @@ export function getAssessmentStatusVariant(status: AssessmentStatus): ChipVarian
             return 'primary'; // Purple chip per Figma Position Preview Modal
         case 'IN_PROGRESS':
             return 'warning';
+        case 'TIMED_OUT':
+            return 'error';
         case 'NOT_SENT':
         case 'NOT_STARTED':
             return 'neutral'; // Gray chip per Figma design
@@ -34,6 +36,8 @@ export function getAssessmentStatusLabel(status: AssessmentStatus): string {
             return 'Submitted';
         case 'IN_PROGRESS':
             return 'In progress';
+        case 'TIMED_OUT':
+            return 'Timed out';
         case 'NOT_SENT':
             return 'Not sent';
         case 'NOT_STARTED':
