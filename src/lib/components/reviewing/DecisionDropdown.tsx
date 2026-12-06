@@ -1,7 +1,13 @@
 'use client';
 
 import { type DecisionStatus } from '@/generated/prisma';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/lib/components/ui/Select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/lib/components/ui/Select';
 import { getDecisionStatusLabel, getDecisionStatusVariant } from '@/lib/utils/status.utils';
 import { cn } from '@/lib/utils/cn.utils';
 

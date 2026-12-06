@@ -327,7 +327,10 @@ function getLatestRatingsByReviewer(
         reviewer: { name: string };
     }[]
 ): { reviewerId: string; reviewerName: string; rating: PerformanceRating }[] {
-    const latest = new Map<string, { reviewerName: string; rating: PerformanceRating; updatedAt: Date }>();
+    const latest = new Map<
+        string,
+        { reviewerName: string; rating: PerformanceRating; updatedAt: Date }
+    >();
 
     for (const review of reviews) {
         if (review.rating === null) continue;
