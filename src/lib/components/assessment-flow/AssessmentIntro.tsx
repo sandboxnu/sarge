@@ -38,8 +38,7 @@ export default function AssessmentIntro({
                         <li>Test type: Coding assessment</li>
                         <li>
                             Duration: {formatDuration(totalTimeSeconds)} total (the timer on screen
-                            counts down your total time for the entire assessment, not per
-                            question)
+                            counts down your total time for the entire assessment, not per question)
                         </li>
                         <li>Expires: {formatDeadline(assessment.deadline)}</li>
                     </ul>
