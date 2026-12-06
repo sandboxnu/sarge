@@ -26,6 +26,7 @@ const eslintConfig = [
             'next-env.d.ts',
             'tailwind.config.ts',
             'next.config.ts',
+            'docs/**', // Docusaurus site, has its own toolchain
         ],
     },
 

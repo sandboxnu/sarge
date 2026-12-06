@@ -1,0 +1,2 @@
+# Standalone workspace so the docs site doesn't install into the app's root.
+packages: []
