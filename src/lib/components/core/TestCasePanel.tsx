@@ -86,11 +86,35 @@ export default function TestCasePanel(props: TestCasePanelProps) {
         return tab === 'private' ? publicTestCases.length + index : index;
     }
 
+    function handleAddTestCase() {
+        if (props.readOnly) return;
+        props.onAddTestCase(activeTab);
+
+        // New test cases are prepended, so they land at index 0 of the tab they were
+        // added to (and of 'all' when added to the public tab, which comes first there).
+        setSelectedIndices((prev) => {
+            const next = new Set(prev);
+            if (activeTab === 'public') {
+                next.add(getKey('public', 0));
+                next.add(getKey('all', 0));
+            } else if (activeTab === 'private') {
+                next.add(getKey('private', 0));
+                next.add(getKey('all', publicTestCases.length));
+            } else {
+                // 'all' tab adds to the private list
+                next.add(getKey('private', 0));
+                next.add(getKey('all', publicTestCases.length));
+            }
+            return next;
+        });
+    }
+
     function renderCard(test: TestCaseDTO, index: number, tab: TestTab, isPrivate: boolean) {
         const baseProps = {
             variant: 'editor' as const,
             test,
             index,
+            number: getResultIndex(tab, index) + 1,
             result: props.results?.[getResultIndex(tab, index)],
             selected: isSelected(tab, index),
             onSelect: () => toggleSelected(tab, index),
@@ -166,7 +190,7 @@ export default function TestCasePanel(props: TestCasePanelProps) {
                             <Button
                                 className="items-center gap-1 rounded-md px-3 py-1 text-sm"
                                 variant="secondary"
-                                onClick={() => props.onAddTestCase(activeTab)}
+                                onClick={() => handleAddTestCase()}
                                 disabled={props.isSaving}
                             >
                                 <PlusIcon
