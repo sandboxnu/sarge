@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Code2 } from 'lucide-react';
 import { Chip } from '@/lib/components/ui/Chip';
 import ChipOverflow from '@/lib/components/ui/ChipOverflow';
@@ -12,7 +13,10 @@ export function DashboardTaskCard({ task }: { task: TaskTemplateListItemDTO }) {
     const languages = task.languages.map((l) => getLanguageLabel(l.language)).join(', ');
 
     return (
-        <div className="border-sarge-gray-200 bg-sarge-gray-0 flex h-[124px] min-w-0 flex-col justify-between overflow-clip rounded-md border px-4 pt-3 pb-4">
+        <Link
+            href={`/crm/task-templates/${task.id}/edit`}
+            className="border-sarge-gray-200 bg-sarge-gray-0 hover:border-sarge-gray-300 flex h-[124px] min-w-0 flex-col justify-between overflow-clip rounded-md border px-4 pt-3 pb-4 transition-colors"
+        >
             <p className="text-label-s truncate text-black">{task.title}</p>
             {task.taskType && (
                 <p className="text-label-xs text-sarge-gray-500 truncate">{task.taskType}</p>
@@ -39,6 +43,6 @@ export function DashboardTaskCard({ task }: { task: TaskTemplateListItemDTO }) {
                     <ChipOverflow chips={tags.slice(MAX_TAGS)} />
                 </div>
             )}
-        </div>
+        </Link>
     );
 }
