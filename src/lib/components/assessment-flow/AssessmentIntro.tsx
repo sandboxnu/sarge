@@ -36,7 +36,11 @@ export default function AssessmentIntro({
                     <p className="text-md mb-1 font-bold">Assessment Details</p>
                     <ul className="text-md flex list-disc flex-col pl-5">
                         <li>Test type: Coding assessment</li>
-                        <li>Duration: {formatDuration(totalTimeSeconds)}</li>
+                        <li>
+                            Duration: {formatDuration(totalTimeSeconds)} total (the timer on screen
+                            counts down your total time for the entire assessment, not per
+                            question)
+                        </li>
                         <li>Expires: {formatDeadline(assessment.deadline)}</li>
                     </ul>
                 </div>

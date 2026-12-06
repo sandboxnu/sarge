@@ -33,7 +33,6 @@ import AssessmentTemplateCard from '@/lib/components/templates/AssessmentTemplat
 import {
     deleteTaskTemplate,
     duplicateTaskTemplate,
-    getDuplicateTitle,
     createTaskTemplate,
 } from '@/lib/api/task-templates';
 import {
@@ -44,6 +43,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/lib/components/ui/Modal';
+import { Input } from '@/lib/components/ui/Input';
 import { useAuth } from '@/lib/auth/auth-context';
 import { AssessmentTemplatePreview } from '@/lib/components/templates/AssessmentTemplatePreview';
 import { toast } from 'sonner';
@@ -185,11 +185,24 @@ export default function TemplatesPage() {
         }
     };
 
-    const handleCreateTask = async () => {
-        if (isCreating || !activeOrganizationId) return;
-        setIsCreating(true);
+    const [isNameTaskDialogOpen, setNameTaskDialogOpen] = useState(false);
+    const [newTaskTitle, setNewTaskTitle] = useState('');
 
-        const title = await getDuplicateTitle('Unnamed Task Template');
+    const handleCreateTask = () => {
+        if (isCreating || !activeOrganizationId) return;
+        setNewTaskTitle('');
+        setNameTaskDialogOpen(true);
+    };
+
+    const confirmCreateTask = async () => {
+        if (isCreating || !activeOrganizationId) return;
+        const title = newTaskTitle.trim();
+        if (!title) {
+            toast.error('Please name your task before continuing');
+            return;
+        }
+
+        setIsCreating(true);
         try {
             const created = await createTaskTemplate({
                 title,
@@ -198,6 +211,7 @@ export default function TemplatesPage() {
                 privateTestCases: [],
                 taskType: null,
             });
+            setNameTaskDialogOpen(false);
             router.push(`/crm/task-templates/${created.id}/edit`);
         } catch (err) {
             toast.error(`Task template failed to create: ${err}`);
@@ -542,6 +556,42 @@ export default function TemplatesPage() {
                 open={isCreateAssessmentTemplateOpen}
                 onOpenChange={setCreateAssessmentTemplateOpen}
             />
+            <Dialog open={isNameTaskDialogOpen} onOpenChange={setNameTaskDialogOpen}>
+                <DialogContent className="max-w-md gap-4 p-6">
+                    <DialogHeader>
+                        <DialogTitle>Name your task</DialogTitle>
+                        <DialogDescription>
+                            Give your new task template a name to get started.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Input
+                        autoFocus
+                        placeholder="Task name"
+                        value={newTaskTitle}
+                        onChange={(e) => setNewTaskTitle(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') confirmCreateTask();
+                        }}
+                        disabled={isCreating}
+                    />
+                    <DialogFooter className="flex w-full flex-row justify-between">
+                        <Button
+                            className="hover:bg-sarge-gray-100 text-sarge-gray-700 bg-white px-4 py-2"
+                            onClick={() => setNameTaskDialogOpen(false)}
+                            disabled={isCreating}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            className="px-4 py-2"
+                            onClick={confirmCreateTask}
+                            disabled={isCreating}
+                        >
+                            Create Task
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </Tabs>
     );
 }

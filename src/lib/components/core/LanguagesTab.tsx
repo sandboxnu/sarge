@@ -15,6 +15,7 @@ export interface LanguagesTabProps {
     clearAllLanguages: () => void;
     handleLanguageSelectionChange: (selected: string | string[]) => void;
     generateStubsForLanguages: (stubConfig: GenerateTaskTemplateStubPayload) => Promise<void>;
+    taskTemplateId: string;
 }
 
 export default function LanguagesTab({
@@ -23,6 +24,7 @@ export default function LanguagesTab({
     clearAllLanguages,
     handleLanguageSelectionChange,
     generateStubsForLanguages,
+    taskTemplateId,
 }: LanguagesTabProps) {
     const selectedLanguageValues = (languages ?? []).map((l) => l.language);
 
@@ -102,7 +104,11 @@ export default function LanguagesTab({
 
             <Separator />
 
-            <CodeStubGenerator disabled={!hasLanguages} onGenerate={generateStubsForLanguages} />
+            <CodeStubGenerator
+                disabled={!hasLanguages}
+                onGenerate={generateStubsForLanguages}
+                taskTemplateId={taskTemplateId}
+            />
         </div>
     );
 }
