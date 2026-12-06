@@ -1,8 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { use } from 'react';
+import { use, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import useTaskTemplateEditPage from '@/lib/hooks/useTaskTemplateEditPage';
+import useBeforeUnload from '@/lib/hooks/useBeforeUnload';
 import { Editor } from '@monaco-editor/react';
 import CodeEditorToolbar from '@/lib/components/core/CodeEditorToolbar';
 import TestCaseEditor from '@/lib/components/core/TestCaseEditor';
@@ -14,9 +16,19 @@ import { type TestCaseDTO } from '@/lib/schemas/task-template.schema';
 import { type ProgrammingLanguage } from '@/generated/prisma';
 import type { TestCaseResult } from '@/lib/types/candidate-assessment.types';
 import { toTestCaseResult } from '@/lib/utils/test-result.utils';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/lib/components/ui/Modal';
 
 export default function TaskTemplateEditPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
+    const router = useRouter();
+    const [pendingHref, setPendingHref] = useState<string | null>(null);
     const {
         taskTemplate,
         title,
@@ -43,6 +55,7 @@ export default function TaskTemplateEditPage({ params }: { params: Promise<{ id:
         handleLanguageChange,
         handleTaskSolutionToggle,
         isSaving,
+        isDirty,
         saveTaskTemplate,
         removeLanguage,
         clearAllLanguages,
@@ -51,6 +64,19 @@ export default function TaskTemplateEditPage({ params }: { params: Promise<{ id:
         getEditorContent,
     } = useTaskTemplateEditPage(id);
     const { runEditPageTests, loading: testsLoading, error: testsError, output } = useTestRunner();
+
+    useBeforeUnload(isDirty);
+
+    const handleNavigateAttempt = (href: string) => {
+        if (!isDirty) return true;
+        setPendingHref(href);
+        return false;
+    };
+
+    const confirmLeave = () => {
+        if (pendingHref) router.push(pendingHref);
+        setPendingHref(null);
+    };
 
     const handleRunTests = (tests: TestCaseDTO[]) => {
         const code = getEditorContent();
@@ -91,6 +117,7 @@ export default function TaskTemplateEditPage({ params }: { params: Promise<{ id:
                     currentPage={title}
                     editable
                     onCurrentPageChange={setTitle}
+                    onNavigateAttempt={handleNavigateAttempt}
                 />
                 <Button
                     variant="secondary"
@@ -121,6 +148,7 @@ export default function TaskTemplateEditPage({ params }: { params: Promise<{ id:
                         clearAllLanguages={clearAllLanguages}
                         handleLanguageSelectionChange={handleLanguageSelectionChange}
                         generateStubsForLanguages={generateStubsForLanguages}
+                        taskTemplateId={id}
                     />
                 </div>
 
@@ -167,6 +195,28 @@ export default function TaskTemplateEditPage({ params }: { params: Promise<{ id:
                     </div>
                 </div>
             </div>
+
+            <Dialog
+                open={pendingHref !== null}
+                onOpenChange={(open) => !open && setPendingHref(null)}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Leave without saving?</DialogTitle>
+                        <DialogDescription>
+                            You have unsaved changes. If you leave now, your changes will be lost.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="secondary" onClick={() => setPendingHref(null)}>
+                            Keep Editing
+                        </Button>
+                        <Button variant="primary" onClick={confirmLeave}>
+                            Leave Without Saving
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
