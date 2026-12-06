@@ -12,6 +12,7 @@ import {
     DecisionStatus,
     type Application,
     type Prisma,
+    type PerformanceRating,
 } from '@/generated/prisma';
 import { type ReadyForReviewResult } from '@/lib/types/reviewing.types';
 import AssessmentTimeoutService from '@/lib/services/assessment-timeout.service';
@@ -117,7 +118,7 @@ async function addApplicationToPosition(
         });
     });
 
-    return application;
+    return { ...application, evaluations: [] };
 }
 
 /**
@@ -243,7 +244,7 @@ async function batchAddApplicationsToPosition(
         candidatesCreated: candidatesCreated.count,
         entriesCreated: applicationsCreated.count,
         totalProcessed: candidates.length,
-        candidates: applications,
+        candidates: applications.map((application) => ({ ...application, evaluations: [] })),
     };
 }
 
@@ -284,13 +285,70 @@ async function getPositionApplications(
                             name: true,
                         },
                     },
+                    tasks: {
+                        select: {
+                            reviews: {
+                                select: {
+                                    reviewerId: true,
+                                    rating: true,
+                                    updatedAt: true,
+                                    reviewer: { select: { name: true } },
+                                },
+                            },
+                        },
+                    },
                 },
             },
         },
         orderBy: { assessmentStatus: 'desc' },
     });
 
-    return applications;
+    return applications.map((application) => ({
+        ...application,
+        assessment: application.assessment
+            ? {
+                  id: application.assessment.id,
+                  submittedAt: application.assessment.submittedAt,
+                  reviewers: application.assessment.reviewers,
+              }
+            : null,
+        evaluations: application.assessment
+            ? getLatestRatingsByReviewer(application.assessment.tasks.flatMap((t) => t.reviews))
+            : [],
+    }));
+}
+
+/** Most recent rated review per reviewer, across every task in the assessment. */
+function getLatestRatingsByReviewer(
+    reviews: {
+        reviewerId: string;
+        rating: PerformanceRating | null;
+        updatedAt: Date;
+        reviewer: { name: string };
+    }[]
+): { reviewerId: string; reviewerName: string; rating: PerformanceRating }[] {
+    const latest = new Map<
+        string,
+        { reviewerName: string; rating: PerformanceRating; updatedAt: Date }
+    >();
+
+    for (const review of reviews) {
+        if (review.rating === null) continue;
+        const existing = latest.get(review.reviewerId);
+        if (!existing || review.updatedAt > existing.updatedAt) {
+            latest.set(review.reviewerId, {
+                reviewerName: review.reviewer.name,
+                rating: review.rating,
+                updatedAt: review.updatedAt,
+            });
+        }
+    }
+
+    return [...latest.entries()].map(([reviewerId, value]) => ({
+        reviewerId,
+        reviewerName: value.reviewerName,
+        rating: value.rating,
+    }));
 }
 
 /**
@@ -452,6 +510,21 @@ async function updateAssessmentStatus(params: {
     });
 }
 
+async function updateDecisionStatus(params: {
+    candidateId: string;
+    positionId: string;
+    decisionStatus: DecisionStatus;
+    orgId: string;
+}): Promise<Application> {
+    const { candidateId, positionId, decisionStatus, orgId } = params;
+    await validatePositionAccess(positionId, orgId);
+
+    return prisma.application.update({
+        where: { candidateId_positionId: { candidateId, positionId } },
+        data: { decisionStatus },
+    });
+}
+
 async function getApplicationsByName(orgId: string, name: string): Promise<Application[]> {
     const applications = await prisma.application.findMany({
         where: {
@@ -546,6 +619,7 @@ const ApplicationService = {
     getApplicationForReview,
     getAssessmentStatus,
     updateAssessmentStatus,
+    updateDecisionStatus,
     getApplicationsByName,
 };
 

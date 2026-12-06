@@ -11,7 +11,7 @@ export default function LiveAssessmentCard({ item }: { item: LiveAssessmentSumma
 
     return (
         <Link
-            href={`/crm/reviewing/position/${item.positionId}/application/${item.reviewTargetApplicationId}`}
+            href={`/crm/reviewing/position/${item.positionId}`}
             aria-label={`Review ${item.positionTitle}: ${item.assessmentTemplateTitle}`}
             className="focus-visible:ring-sarge-primary-500 flex flex-col rounded-lg transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
         >

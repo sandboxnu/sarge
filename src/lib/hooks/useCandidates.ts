@@ -9,7 +9,9 @@ import {
     createCandidate as createCandidateApi,
     batchCreateCandidates as batchCreateCandidatesApi,
     batchDeleteCandidates as batchDeleteCandidatesApi,
+    updateDecisionStatus as updateDecisionStatusApi,
 } from '@/lib/api/positions';
+import { type DecisionStatus } from '@/generated/prisma';
 import {
     getAssignableReviewers,
     sendAssessmentInvitation,
@@ -31,6 +33,7 @@ interface UseCandidatesReturn {
     reviewerOptions: { id: string; name: string }[];
     loadReviewerOptions: () => Promise<void>;
     assignReviewers: (assessmentId: string, reviewerIds: string[]) => void;
+    updateDecision: (candidateId: string, decisionStatus: DecisionStatus) => void;
     assignedAssessmentTitle: string | null;
     assignedAssessmentId: string | null;
     assignAssessment: (template: AssessmentTemplateListItemDTO) => Promise<boolean>;
@@ -211,6 +214,25 @@ export default function useCandidates(positionId: string): UseCandidatesReturn {
         });
     };
 
+    // Update immediately so the dropdown reflects the change right away; roll back on failure
+    const updateDecision = (candidateId: string, decisionStatus: DecisionStatus) => {
+        const previous = candidates.find((c) => c.candidate.id === candidateId)?.decisionStatus;
+        setCandidates((prev) =>
+            prev.map((c) => (c.candidate.id === candidateId ? { ...c, decisionStatus } : c))
+        );
+
+        updateDecisionStatusApi(positionId, candidateId, decisionStatus).catch((err) => {
+            toast.error((err as Error).message || 'Failed to update decision');
+            if (previous) {
+                setCandidates((prev) =>
+                    prev.map((c) =>
+                        c.candidate.id === candidateId ? { ...c, decisionStatus: previous } : c
+                    )
+                );
+            }
+        });
+    };
+
     const handleSendAssessments = async () => {
         try {
             setIsSendingAssessments(true);
@@ -256,6 +278,7 @@ export default function useCandidates(positionId: string): UseCandidatesReturn {
         reviewerOptions,
         loadReviewerOptions,
         assignReviewers,
+        updateDecision,
         assignedAssessmentTitle,
         assignedAssessmentId,
         assignAssessment,

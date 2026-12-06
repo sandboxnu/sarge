@@ -73,6 +73,7 @@ export default function ReviewApplication({
     return (
         <div className="flex h-full flex-col">
             <ReviewNavbar
+                positionId={positionId}
                 assessmentName={application?.assessment?.assessmentTemplate.title ?? 'Assessment'}
                 dueDate={application?.assessment?.deadline ?? null}
                 candidateName={application?.candidate.name ?? 'Candidate'}

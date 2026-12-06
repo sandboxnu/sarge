@@ -1,12 +1,14 @@
 'use client';
 
-import { User, ChevronDown, ChevronUp } from 'lucide-react';
+import { User, ChevronDown, ChevronUp, ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/lib/components/ui/Button';
 import { Combobox } from '@/lib/components/ui/Combobox';
 import { formatDeadline } from '@/lib/utils/date.utils';
 import type { ReviewableApplication } from '@/lib/hooks/usePositionApplications';
 
 type ReviewNavbarProps = {
+    positionId: string;
     assessmentName: string;
     dueDate: Date | null;
     candidateName: string;
@@ -18,6 +20,7 @@ type ReviewNavbarProps = {
 };
 
 export default function ReviewNavbar({
+    positionId,
     assessmentName,
     dueDate,
     candidateName,
@@ -34,6 +37,13 @@ export default function ReviewNavbar({
     return (
         <div className="flex items-center border-b px-4 py-2">
             <div className="flex min-w-0 basis-[70%] flex-col gap-0.5 pr-4">
+                <Link
+                    href={`/crm/reviewing/position/${positionId}`}
+                    className="text-sarge-gray-600 hover:text-sarge-gray-900 flex w-fit items-center text-xs hover:underline"
+                >
+                    <ChevronLeft className="size-4" />
+                    <span>Back to decision table</span>
+                </Link>
                 <h1 className="text-sarge-gray-900 truncate text-lg font-bold tracking-tight">
                     {assessmentName}
                 </h1>

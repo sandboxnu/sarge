@@ -2,6 +2,7 @@ import {
     type PositionPreviewResponse,
     type ApplicationDisplayInfo,
 } from '@/lib/types/position.types';
+import { type DecisionStatus } from '@/generated/prisma';
 import { type AddApplicationWithCandidateDataDTO } from '@/lib/schemas/application.schema';
 import {
     type BatchAddResult,
@@ -245,6 +246,31 @@ export async function csvCreateCandidates(
     const res = await fetch(`/api/positions/${positionId}/applications/csv`, {
         method: 'POST',
         body: formData,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        throw new Error(json.message);
+    }
+
+    return json.data;
+}
+
+/**
+ * PATCH /api/positions/:positionId/applications/:candidateId/decision
+ */
+export async function updateDecisionStatus(
+    positionId: string,
+    candidateId: string,
+    decisionStatus: DecisionStatus
+): Promise<ApplicationDisplayInfo> {
+    const res = await fetch(`/api/positions/${positionId}/applications/${candidateId}/decision`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ decisionStatus }),
     });
 
     const json = await res.json();
