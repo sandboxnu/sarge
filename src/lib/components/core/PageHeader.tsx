@@ -7,7 +7,11 @@ import { Button } from '@/lib/components/ui/Button';
 import { cn } from '@/lib/utils/cn.utils';
 import { usePathname } from 'next/navigation';
 
-const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? 'http://localhost:3001';
+// Falls back to the local docs dev server only in development; with no URL set
+// in a deployed build, the Docs link is hidden rather than pointing at localhost.
+const DOCS_URL =
+    process.env.NEXT_PUBLIC_DOCS_URL ??
+    (process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : undefined);
 
 /**
  * Title bar pinned above each tab's content. The title is derived from the
@@ -46,16 +50,18 @@ export function PageHeader({ pageName, className }: { pageName?: string; classNa
         >
             <SidebarTrigger variant="icon" className="md:hidden" />
             <h1 className="text-label-s min-w-0 truncate">{title}</h1>
-            <Button asChild variant="link" className="text-label-s ml-auto h-auto">
-                <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
-                    Docs
-                </a>
-            </Button>
+            {DOCS_URL && (
+                <Button asChild variant="link" className="text-label-s ml-auto h-auto">
+                    <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+                        Docs
+                    </a>
+                </Button>
+            )}
             <Button
                 type="button"
                 variant="link"
                 onClick={() => setFeedbackOpen(true)}
-                className="text-label-s h-auto"
+                className={cn('text-label-s h-auto', !DOCS_URL && 'ml-auto')}
             >
                 Submit Feedback
             </Button>
