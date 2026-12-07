@@ -4,7 +4,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
     title: 'Sarge',
-    favicon: 'img/favicon.ico',
+    favicon: 'img/favicon.svg',
     future: { v4: true },
 
     url: 'https://sandboxnu.github.io',
@@ -33,7 +33,6 @@ const config = {
         ({
             colorMode: { respectPrefersColorScheme: true },
             navbar: {
-                title: 'Sarge',
                 logo: { alt: 'Sarge', src: 'img/logo.svg' },
                 items: [
                     { href: 'https://github.com/sandboxnu/sarge', label: 'GitHub', position: 'right' },
