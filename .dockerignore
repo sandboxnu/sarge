@@ -8,4 +8,6 @@ docker-compose*.yml
 *.log
 !.env.example
 data
-docs
+docs/node_modules
+docs/build
+docs/.docusaurus

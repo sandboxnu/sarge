@@ -36,6 +36,9 @@ yarn-error.log*
 # local config file
 /data/
 
+# built docs site (pnpm build:docs)
+/public/docs/
+
 # vercel
 .vercel
 

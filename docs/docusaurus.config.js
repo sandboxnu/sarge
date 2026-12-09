@@ -7,8 +7,9 @@ const config = {
     favicon: 'img/favicon.svg',
     future: { v4: true },
 
-    url: 'https://sandboxnu.github.io',
-    baseUrl: '/',
+    // Built into the app's public/docs and served at /docs (see root build:docs).
+    url: 'https://sarge-nu.vercel.app',
+    baseUrl: '/docs/',
 
     onBrokenLinks: 'throw',
 
