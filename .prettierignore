@@ -21,3 +21,8 @@ next-env.d.ts
 # Other files
 *.log
 *.md.backup
+
+# Docusaurus site
+docs/build/
+docs/.docusaurus/
+public/docs/
