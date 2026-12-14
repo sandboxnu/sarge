@@ -1,0 +1,6 @@
+# Standalone workspace so the docs site doesn't install into the app's root.
+packages: []
+# Neither is needed: core-js only prints a banner, @swc/core ships prebuilt binaries.
+allowBuilds:
+    '@swc/core': false
+    core-js: false

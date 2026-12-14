@@ -44,11 +44,16 @@ export function PageHeader({ pageName, className }: { pageName?: string; classNa
         >
             <SidebarTrigger variant="icon" className="md:hidden" />
             <h1 className="text-label-s min-w-0 truncate">{title}</h1>
+            <Button asChild variant="link" className="text-label-s ml-auto h-auto">
+                <a href="/docs" target="_blank" rel="noopener noreferrer">
+                    Docs
+                </a>
+            </Button>
             <Button
                 type="button"
                 variant="link"
                 onClick={() => setFeedbackOpen(true)}
-                className="text-label-s ml-auto h-auto"
+                className="text-label-s h-auto"
             >
                 Submit Feedback
             </Button>

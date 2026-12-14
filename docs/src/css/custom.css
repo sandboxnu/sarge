@@ -1,0 +1,23 @@
+/* Sarge brand colors (from src/app/globals.css --sarge-primary-*). */
+:root {
+    --ifm-color-primary: #4d38ef;
+    --ifm-color-primary-dark: #4125dc;
+    --ifm-color-primary-darker: #3a20c6;
+    --ifm-color-primary-darkest: #301aa3;
+    --ifm-color-primary-light: #5d5bf7;
+    --ifm-color-primary-lighter: #6f6ef8;
+    --ifm-color-primary-lightest: #8a90fb;
+    --ifm-code-font-size: 95%;
+    --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] {
+    --ifm-color-primary: #8a90fb;
+    --ifm-color-primary-dark: #6f6ef8;
+    --ifm-color-primary-darker: #5d5bf7;
+    --ifm-color-primary-darkest: #4d38ef;
+    --ifm-color-primary-light: #a3a8fc;
+    --ifm-color-primary-lighter: #b4b8fe;
+    --ifm-color-primary-lightest: #d6d7fe;
+    --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
