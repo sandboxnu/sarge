@@ -17,58 +17,58 @@ This page walks through getting Sarge running locally for development.
 
 1. Clone the repository
 
-   ```sh
-   git clone https://github.com/sandboxnu/sarge.git
-   cd sarge/
-   ```
+    ```sh
+    git clone https://github.com/sandboxnu/sarge.git
+    cd sarge/
+    ```
 
 2. Install PNPM
 
-   ```sh
-   curl -fsSL https://get.pnpm.io/install.sh | sh -
-   ```
+    ```sh
+    curl -fsSL https://get.pnpm.io/install.sh | sh -
+    ```
 
 3. Install project dependencies
 
-   ```sh
-   pnpm install
-   ```
+    ```sh
+    pnpm install
+    ```
 
 4. Install the Vercel CLI and link the project
 
-   ```sh
-   pnpm add -g vercel
-   vc login
-   vc link
-   ```
+    ```sh
+    pnpm add -g vercel
+    vc login
+    vc link
+    ```
 
-   When linking, choose the team's scope and the existing Sarge project. This creates `.vercel/` and `.env.local`, both of which are gitignored.
+    When linking, choose the team's scope and the existing Sarge project. This creates `.vercel/` and `.env.local`, both of which are gitignored.
 
-   :::note
-   You must be added to the Sarge Vercel project by project leadership before you can link it.
-   :::
+    :::note
+    You must be added to the Sarge Vercel project by project leadership before you can link it.
+    :::
 
 5. Set up the `.env` file
 
-   ```sh
-   # in the project's root directory
-   mv .env.example .env
-   ```
+    ```sh
+    # in the project's root directory
+    mv .env.example .env
+    ```
 
-   :::note
-   You must contact Sarge project leadership to retrieve project environment variables.
-   :::
+    :::note
+    You must contact Sarge project leadership to retrieve project environment variables.
+    :::
 
 6. Run the application
 
-   ```sh
-   # with Docker Desktop open
-   ./start.sh
-   ```
+    ```sh
+    # with Docker Desktop open
+    ./start.sh
+    ```
 
-   Sarge Web will be available at http://localhost:3000/
+    Sarge Web will be available at http://localhost:3000/
 
-   Sarge WS will be available at ws://localhost:3000/api/ws
+    Sarge WS will be available at ws://localhost:3000/api/ws
 
 ## WebSocket and Port Notes
 

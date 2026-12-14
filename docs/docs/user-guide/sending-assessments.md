@@ -47,7 +47,7 @@ Every candidate's assessment moves through a set of statuses as they progress:
 
 Two different things can prevent a candidate from completing an assessment, and it's worth knowing the difference:
 
-- **Timed Out** applies to a candidate who already started the assessment but didn't submit it within their allotted time limit (plus a short grace period). This is about running out of time *during* the assessment itself.
+- **Timed Out** applies to a candidate who already started the assessment but didn't submit it within their allotted time limit (plus a short grace period). This is about running out of time _during_ the assessment itself.
 - **Expired** applies when a candidate misses the overall deadline for the assessment entirely — whether they started it or not. This is a hard cutoff for when the assessment must be completed by, independent of how much active time the candidate used.
 
 In short: Timed Out means they were working on it and ran out of time; Expired means the deadline passed regardless of whether they ever started.
