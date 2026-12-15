@@ -17,14 +17,52 @@ interface StubParameter {
 interface CodeStubGeneratorProps {
     disabled: boolean;
     onGenerate: (stubConfig: GenerateTaskTemplateStubPayload) => Promise<void>;
+    taskTemplateId: string;
 }
 
-export default function CodeStubGenerator({ disabled, onGenerate }: CodeStubGeneratorProps) {
-    const [functionName, setFunctionName] = React.useState('');
-    const [returnType, setReturnType] = React.useState('');
-    const [parameters, setParameters] = React.useState<StubParameter[]>([]);
+interface StoredStubGeneratorParams {
+    functionName: string;
+    returnType: string;
+    parameters: Array<{ name: string; type: string }>;
+}
+
+function getStorageKey(taskTemplateId: string) {
+    return `task-template-stub-generator-params:${taskTemplateId}`;
+}
+
+function loadStoredParams(taskTemplateId: string): StoredStubGeneratorParams | null {
+    if (typeof window === 'undefined') return null;
+    try {
+        const raw = window.localStorage.getItem(getStorageKey(taskTemplateId));
+        return raw ? (JSON.parse(raw) as StoredStubGeneratorParams) : null;
+    } catch {
+        return null;
+    }
+}
+
+export default function CodeStubGenerator({
+    disabled,
+    onGenerate,
+    taskTemplateId,
+}: CodeStubGeneratorProps) {
+    const stored = React.useMemo(() => loadStoredParams(taskTemplateId), [taskTemplateId]);
+    const [functionName, setFunctionName] = React.useState(stored?.functionName ?? '');
+    const [returnType, setReturnType] = React.useState(stored?.returnType ?? '');
+    const [parameters, setParameters] = React.useState<StubParameter[]>(
+        (stored?.parameters ?? []).map((p, i) => ({ id: i, ...p }))
+    );
     const [isGenerating, setIsGenerating] = React.useState(false);
-    const nextParamId = React.useRef(0);
+    const nextParamId = React.useRef(parameters.length);
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const toStore: StoredStubGeneratorParams = {
+            functionName,
+            returnType,
+            parameters: parameters.map(({ name, type }) => ({ name, type })),
+        };
+        window.localStorage.setItem(getStorageKey(taskTemplateId), JSON.stringify(toStore));
+    }, [functionName, returnType, parameters, taskTemplateId]);
 
     const addParameter = () => {
         setParameters((prev) => [...prev, { id: nextParamId.current++, name: '', type: '' }]);

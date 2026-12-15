@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import { type PositionWithCounts } from '@/lib/types/position.types';
 
@@ -6,7 +7,10 @@ export function DashboardPositionCard({ position }: { position: PositionWithCoun
     const candidates = position.numCandidates;
 
     return (
-        <div className="border-sarge-gray-200 bg-sarge-gray-0 flex h-[124px] min-w-0 flex-col justify-center gap-3 overflow-clip rounded-md border px-4 pt-3 pb-4">
+        <Link
+            href={`/crm/positions/${position.id}`}
+            className="border-sarge-gray-200 bg-sarge-gray-0 hover:border-sarge-gray-300 flex h-[124px] min-w-0 flex-col justify-center gap-3 overflow-clip rounded-md border px-4 pt-3 pb-4 transition-colors"
+        >
             <div className="flex min-w-0 flex-col gap-1 px-1">
                 <p className="text-label-s text-sarge-gray-800 truncate">{position.title}</p>
                 <p className="text-body-xs text-sarge-gray-600">
@@ -20,6 +24,6 @@ export function DashboardPositionCard({ position }: { position: PositionWithCoun
                     {position.assessmentTemplateTitle ?? 'No assessment assigned'}
                 </p>
             </div>
-        </div>
+        </Link>
     );
 }

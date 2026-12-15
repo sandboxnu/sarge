@@ -16,6 +16,12 @@ interface BreadcrumbsProps {
     editable?: boolean;
     onCurrentPageChange?: (value: string) => void;
     maxLength?: number;
+    /**
+     * Called before navigating to a segment's href. Return `false` to block the
+     * navigation (e.g. to show an unsaved-changes confirmation first); the
+     * caller is then responsible for navigating itself once confirmed.
+     */
+    onNavigateAttempt?: (href: string) => boolean;
 }
 
 export default function Breadcrumbs({
@@ -24,6 +30,7 @@ export default function Breadcrumbs({
     editable = false,
     onCurrentPageChange,
     maxLength = 100,
+    onNavigateAttempt,
 }: BreadcrumbsProps) {
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -70,7 +77,10 @@ export default function Breadcrumbs({
                 <div key={segment.href} className="flex shrink-0 items-center gap-2">
                     <button
                         className="text-label-s text-sarge-gray-600 flex shrink-0 cursor-pointer items-center hover:underline"
-                        onClick={() => router.push(segment.href)}
+                        onClick={() => {
+                            if (onNavigateAttempt && !onNavigateAttempt(segment.href)) return;
+                            router.push(segment.href);
+                        }}
                     >
                         {index === 0 && <ChevronLeft className="size-5" />}
                         <span>{segment.label}</span>

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils/cn.utils';
 
 type TestCaseCardBaseProps = {
     index: number;
+    number?: number;
     test: TestCaseDTO;
 };
 
@@ -97,7 +98,7 @@ function ResultStatusChips({ flags }: { flags: ReturnType<typeof getResultFlags>
 export default function TestCaseCard(props: TestCaseCardProps) {
     const isAssessment = props.variant === 'assessment';
     const isEditor = props.variant === 'editor' && !props.readOnly;
-    const { test, index } = props;
+    const { test, index, number } = props;
 
     const isSaving = !isAssessment && !props.readOnly && props.isSaving;
     const showDetails = props.selected;
@@ -120,7 +121,7 @@ export default function TestCaseCard(props: TestCaseCardProps) {
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                     {resultFlags && <ResultStatusChips flags={resultFlags} />}
                     <span className="text-sarge-gray-800 text-sm font-medium">
-                        Test Case {index + 1}
+                        Test Case {number ?? index + 1}
                     </span>
                 </div>
                 {isEditor && (

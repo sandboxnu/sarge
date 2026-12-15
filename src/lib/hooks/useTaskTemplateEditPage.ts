@@ -25,6 +25,8 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
     const [isLoading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<Error | null>(null);
     const [isSaving, setIsSaving] = useState<boolean>(false);
+    const [isDirty, setIsDirty] = useState<boolean>(false);
+    const hasLoadedRef = useRef(false);
 
     // Sidebar
     const [title, setTitle] = useState<string>('');
@@ -33,8 +35,12 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
     const [availableTags, setAvailableTags] = useState<TagDTO[]>([]);
     const [languages, setLanguages] = useState<TaskTemplateLanguageDTO[]>();
     const [selectedLanguage, setSelectedLanguage] = useState<number>(0);
-    const [timeout, setTimeout] = useState<number>(0);
-    const [estimatedTime, setEstimatedTime] = useState<number>(0);
+    const DEFAULT_TIMEOUT_MS = 100;
+    const DEFAULT_ESTIMATED_TIME_MINUTES = 30;
+    const [timeout, setTimeout] = useState<number | null>(DEFAULT_TIMEOUT_MS);
+    const [estimatedTime, setEstimatedTime] = useState<number | null>(
+        DEFAULT_ESTIMATED_TIME_MINUTES
+    );
 
     // Editor
     const [activeFileTab, setActiveFileTab] = useState<'task' | 'solution'>('task');
@@ -65,17 +71,32 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
                 setPublicTestCases(taskTemplate.publicTestCases);
                 setTags(taskTemplate.tags);
                 setAvailableTags(orgTags);
-                setTimeout(taskTemplate.timeout ?? 0);
-                setEstimatedTime(taskTemplate.estimatedTime ?? 0);
+                setTimeout(taskTemplate.timeout || DEFAULT_TIMEOUT_MS);
+                setEstimatedTime(taskTemplate.estimatedTime || DEFAULT_ESTIMATED_TIME_MINUTES);
             } catch (err) {
                 setError(err as Error);
             } finally {
                 setLoading(false);
+                hasLoadedRef.current = true;
             }
         };
 
         fetchData();
     }, [taskTemplateId]);
+
+    useEffect(() => {
+        if (!hasLoadedRef.current) return;
+        setIsDirty(true);
+    }, [
+        title,
+        description,
+        tags,
+        languages,
+        timeout,
+        estimatedTime,
+        publicTestCases,
+        privateTestCases,
+    ]);
 
     const switchEditorModel = useCallback(
         (languageData: TaskTemplateLanguageDTO | null, tab: 'task' | 'solution') => {
@@ -213,8 +234,8 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
             taskType: taskTemplate?.taskType ?? null,
             title,
             description,
-            timeout,
-            estimatedTime,
+            timeout: timeout ?? DEFAULT_TIMEOUT_MS,
+            estimatedTime: estimatedTime ?? DEFAULT_ESTIMATED_TIME_MINUTES,
             tags: tags.map((tag) => tag.id),
             publicTestCases,
             privateTestCases,
@@ -229,6 +250,7 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
             const updatedTaskTemplate = await editTaskTemplate(taskTemplateId, payload);
             setTaskTemplate(updatedTaskTemplate);
             setLanguages(updatedTaskTemplate.languages);
+            setIsDirty(false);
             toast.success('Task template saved successfully');
         } catch (err) {
             setError(err as Error);
@@ -464,6 +486,7 @@ export default function useTaskTemplateEditPage(taskTemplateId: string) {
         getEditorContent,
         handleTaskSolutionToggle,
         isSaving,
+        isDirty,
         saveTaskTemplate,
         removeLanguage,
         clearAllLanguages,

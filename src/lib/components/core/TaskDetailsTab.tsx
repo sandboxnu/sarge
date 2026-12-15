@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { Field, FieldLabel } from '@/lib/components/ui/Field';
 import { RemovableChip } from '@/lib/components/ui/RemovableChip';
 import { Combobox } from '@/lib/components/ui/Combobox';
+import { Input } from '@/lib/components/ui/Input';
 import { createTaskTemplateTag } from '@/lib/api/task-template-tags';
 import type { BlockNoteContent } from '@/lib/types/task-template.types';
 import type { TagDTO } from '@/lib/schemas/tag.schema';
@@ -21,6 +22,10 @@ export interface TaskDetailsTabProps {
     setTags: React.Dispatch<React.SetStateAction<TagDTO[]>>;
     availableTags: TagDTO[];
     setAvailableTags: React.Dispatch<React.SetStateAction<TagDTO[]>>;
+    timeout: number | null;
+    setTimeout: React.Dispatch<React.SetStateAction<number | null>>;
+    estimatedTime: number | null;
+    setEstimatedTime: React.Dispatch<React.SetStateAction<number | null>>;
     isSaving: boolean;
 }
 
@@ -31,9 +36,25 @@ export default function TaskDetailsTab({
     setTags,
     availableTags,
     setAvailableTags,
+    timeout,
+    setTimeout,
+    estimatedTime,
+    setEstimatedTime,
     isSaving,
 }: TaskDetailsTabProps) {
     const selectedTagIds = tags.map((t) => t.id);
+
+    const handleTimeLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (isSaving) return;
+        const raw = e.target.value;
+        setTimeout(raw === '' ? null : Number(raw));
+    };
+
+    const handleEstimatedTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (isSaving) return;
+        const raw = e.target.value;
+        setEstimatedTime(raw === '' ? null : Number(raw));
+    };
 
     const comboboxOptions = availableTags.map((tag) => ({
         value: tag.id,
@@ -65,6 +86,33 @@ export default function TaskDetailsTab({
 
     return (
         <div className="flex h-full flex-col gap-2.5">
+            <div className="flex gap-2.5">
+                <Field className="flex-1 gap-2">
+                    <FieldLabel className="text-label-s text-sarge-gray-800">
+                        Max Test Runtime (milliseconds)
+                    </FieldLabel>
+                    <Input
+                        type="number"
+                        min="0"
+                        value={timeout ?? ''}
+                        onChange={handleTimeLimitChange}
+                        disabled={isSaving}
+                    />
+                </Field>
+                <Field className="flex-1 gap-2">
+                    <FieldLabel className="text-label-s text-sarge-gray-800">
+                        Candidate time limit (minutes)
+                    </FieldLabel>
+                    <Input
+                        type="number"
+                        min="0"
+                        value={estimatedTime ?? ''}
+                        onChange={handleEstimatedTimeChange}
+                        disabled={isSaving}
+                    />
+                </Field>
+            </div>
+
             <Field className="gap-2">
                 <FieldLabel className="text-label-s text-sarge-gray-800">Tags</FieldLabel>
                 <Combobox

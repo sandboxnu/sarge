@@ -51,7 +51,7 @@ export function generateAssessmentInvitationHTML(data: AssessmentInvitationEmail
 
                 <div style="text-align: center; margin: 0 0 32px 0; padding: 24px 0;">
                     <div style="margin-bottom: 16px; font-size: 14px; color: #333333;">
-                        <strong>Duration:</strong> ${data.durationMinutes} minutes
+                        <strong>Duration:</strong> ${data.durationMinutes} minutes total (the timer on screen counts down your total time for the entire assessment, not per question)
                     </div>
                     <div style="font-size: 14px; color: #333333;">
                         <strong>Test Expiration Date:</strong> ${data.expirationDate}

@@ -6,7 +6,6 @@ import LanguagesTab from '@/lib/components/core/LanguagesTab';
 import type { BlockNoteContent } from '@/lib/types/task-template.types';
 import type { TagDTO } from '@/lib/schemas/tag.schema';
 import type { TaskTemplateLanguageDTO } from '@/lib/schemas/task-template-language.schema';
-import SettingsTab from './SettingsTab';
 import type { GenerateTaskTemplateStubPayload } from '@/lib/api/task-templates';
 
 export interface TaskEditorSidebarProps {
@@ -17,15 +16,16 @@ export interface TaskEditorSidebarProps {
     availableTags: TagDTO[];
     setAvailableTags: React.Dispatch<React.SetStateAction<TagDTO[]>>;
     languages?: TaskTemplateLanguageDTO[];
-    timeout: number;
-    setTimeout: React.Dispatch<React.SetStateAction<number>>;
-    estimatedTime: number;
-    setEstimatedTime: React.Dispatch<React.SetStateAction<number>>;
+    timeout: number | null;
+    setTimeout: React.Dispatch<React.SetStateAction<number | null>>;
+    estimatedTime: number | null;
+    setEstimatedTime: React.Dispatch<React.SetStateAction<number | null>>;
     isSaving: boolean;
     removeLanguage: (lang: string) => void;
     clearAllLanguages: () => void;
     handleLanguageSelectionChange: (selected: string | string[]) => void;
     generateStubsForLanguages: (stubConfig: GenerateTaskTemplateStubPayload) => Promise<void>;
+    taskTemplateId: string;
 }
 
 export default function TaskEditorSidebar({
@@ -45,6 +45,7 @@ export default function TaskEditorSidebar({
     clearAllLanguages,
     handleLanguageSelectionChange,
     generateStubsForLanguages,
+    taskTemplateId,
 }: TaskEditorSidebarProps) {
     return (
         <div className="border-r-sarge-primary-100 bg-sarge-gray-0 flex h-full min-h-0 w-full flex-col border-r-4 px-[30px] py-[10px]">
@@ -52,7 +53,6 @@ export default function TaskEditorSidebar({
                 <TabsList className="border-sarge-gray-200 h-auto w-full justify-start gap-5 rounded-none border-b bg-transparent p-0">
                     <UnderlineTabsTrigger value="task-details">Task Details</UnderlineTabsTrigger>
                     <UnderlineTabsTrigger value="languages">Languages</UnderlineTabsTrigger>
-                    <UnderlineTabsTrigger value="settings">Settings</UnderlineTabsTrigger>
                 </TabsList>
                 <TabsContent value="task-details" className="min-h-0 flex-1 overflow-y-auto pt-5">
                     <TaskDetailsTab
@@ -62,6 +62,10 @@ export default function TaskEditorSidebar({
                         setTags={setTags}
                         availableTags={availableTags}
                         setAvailableTags={setAvailableTags}
+                        timeout={timeout}
+                        setTimeout={setTimeout}
+                        estimatedTime={estimatedTime}
+                        setEstimatedTime={setEstimatedTime}
                         isSaving={isSaving}
                     />
                 </TabsContent>
@@ -72,15 +76,7 @@ export default function TaskEditorSidebar({
                         clearAllLanguages={clearAllLanguages}
                         handleLanguageSelectionChange={handleLanguageSelectionChange}
                         generateStubsForLanguages={generateStubsForLanguages}
-                    />
-                </TabsContent>
-                <TabsContent value="settings" className="min-h-0 flex-1 overflow-y-auto pt-5">
-                    <SettingsTab
-                        timeout={timeout}
-                        setTimeout={setTimeout}
-                        estimatedTime={estimatedTime}
-                        setEstimatedTime={setEstimatedTime}
-                        isSaving={isSaving}
+                        taskTemplateId={taskTemplateId}
                     />
                 </TabsContent>
             </Tabs>

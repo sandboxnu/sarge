@@ -11,9 +11,9 @@ export default function useTestCaseEditor(
     function addTestCase(tab: TestTab) {
         const newTest: TestCaseDTO = { input: '', output: '' };
         if (tab === 'public') {
-            setPublicTestCases((prev) => [...prev, newTest]);
+            setPublicTestCases((prev) => [newTest, ...prev]);
         } else {
-            setPrivateTestCases((prev) => [...prev, newTest]);
+            setPrivateTestCases((prev) => [newTest, ...prev]);
         }
     }
 
